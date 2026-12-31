@@ -703,3 +703,11 @@ body{scrollbar-color:#b58a78 transparent}
   .passcode-card .keypad button{height:50px;min-height:50px}
   .notification-copy p{font-size:12px!important;line-height:1.85!important}
 }
+
+
+.global-audio-engine{
+  position:fixed!important;
+  width:1px!important;height:1px!important;
+  left:-10px!important;top:-10px!important;
+  opacity:0!important;pointer-events:none!important;
+}

@@ -17,6 +17,13 @@
   let scratchContext = null;
   let scratchDone = false;
   let promiseTimer = null;
+  let audioContext = null;
+  let audioGain = null;
+  let audioMediaSource = null;
+  let audioUnlockStarted = false;
+  let audioUnlockBlocked = false;
+  let refreshAudioLyrics = () => {};
+  let refreshAudioState = () => {};
 
   const toEnglishDigits = value => String(value).replace(/[٠-٩۰-۹]/g, digit => {
     const code = digit.charCodeAt(0);
@@ -140,6 +147,100 @@
     setPinDots();
   }
 
+  function beginAudioOnPasswordTap() {
+    const audio = $('#story-audio');
+    if (!audio) return false;
+    audioUnlockStarted = true;
+    audioUnlockBlocked = false;
+    // Keep the media element unmuted for iOS Safari. Web Audio holds output
+    // at zero until the PIN is verified, while play() is called in the tap.
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        if (!audioContext) {
+          audioContext = new AudioContextClass();
+          audioMediaSource = audioContext.createMediaElementSource(audio);
+          audioGain = audioContext.createGain();
+          audioGain.gain.setValueAtTime(0, audioContext.currentTime);
+          audioMediaSource.connect(audioGain);
+          audioGain.connect(audioContext.destination);
+        } else {
+          audioGain.gain.cancelScheduledValues(audioContext.currentTime);
+          audioGain.gain.setValueAtTime(0, audioContext.currentTime);
+        }
+        if (audioContext.state === 'suspended') {
+          const resumeResult = audioContext.resume();
+          if (resumeResult && typeof resumeResult.catch === 'function') {
+            resumeResult.catch(error => console.warn('[My Girl] AudioContext resume:', error));
+          }
+        }
+      }
+    } catch (error) {
+      console.warn('[My Girl] Web Audio gain staging unavailable:', error);
+      audioContext = null;
+      audioGain = null;
+      audioMediaSource = null;
+    }
+    try {
+      audio.currentTime = 0;
+      const playback = audio.play();
+      if (playback && typeof playback.catch === 'function') {
+        playback.catch(error => {
+          audioUnlockBlocked = true;
+          console.warn('[My Girl] Unlock audio start was blocked:', error);
+        });
+      }
+      return true;
+    } catch (error) {
+      audioUnlockBlocked = true;
+      console.warn('[My Girl] Unlock audio start failed:', error);
+      return true;
+    }
+  }
+
+  function confirmAudioAfterPassword() {
+    const audio = $('#story-audio');
+    if (!audio) return;
+    if (audioContext && audioGain) {
+      if (audioContext.state === 'suspended') {
+        const resumeResult = audioContext.resume();
+        if (resumeResult && typeof resumeResult.catch === 'function') {
+          resumeResult.catch(error => console.warn('[My Girl] AudioContext resume:', error));
+        }
+      }
+      const now = audioContext.currentTime;
+      audioGain.gain.cancelScheduledValues(now);
+      audioGain.gain.setValueAtTime(audioGain.gain.value, now);
+      audioGain.gain.linearRampToValueAtTime(1, now + 0.55);
+    } else if (audio.paused && audioUnlockBlocked) {
+      const playback = audio.play();
+      if (playback && typeof playback.catch === 'function') {
+        playback.catch(error => {
+          console.warn('[My Girl] Post-unlock autoplay fallback failed:', error);
+          const status = $('#audio-status');
+          if (status) status.textContent = 'اضغطي زر الموسيقى مرة واحدة لبدء الأغنية';
+        });
+      }
+    }
+    audioUnlockStarted = false;
+    refreshAudioState();
+  }
+
+  function cancelAudioAfterWrongPassword() {
+    const audio = $('#story-audio');
+    if (audio) {
+      audio.pause();
+      try { audio.currentTime = 0; } catch { /* source may not be ready */ }
+    }
+    if (audioContext && audioGain) {
+      const now = audioContext.currentTime;
+      audioGain.gain.cancelScheduledValues(now);
+      audioGain.gain.setValueAtTime(0, now);
+    }
+    audioUnlockStarted = false;
+    audioUnlockBlocked = false;
+  }
+
   async function attemptUnlock(password, keyName = 'pin') {
     const error = $('#passcode-error');
     const keypad = $('#keypad');
@@ -147,8 +248,11 @@
     error.textContent = '';
     keypad?.classList.add('is-busy');
     if (unlockButton) unlockButton.disabled = true;
+    const shouldStartSong = keyName === 'pin';
+    if (shouldStartSong) beginAudioOnPasswordTap();
     try {
       story = await decryptStory(password, keyName);
+      if (shouldStartSong) confirmAudioAfterPassword();
       document.body.classList.add('is-opening');
       if (window.gsap && !reducedMotion) {
         await window.gsap.to('.passcode-card', { autoAlpha: 0, y: -16, scale: .98, duration: .42, ease: 'power2.in' });
@@ -158,6 +262,7 @@
       if (!testMode && Date.now() < unlockAt) startMidnightCountdown();
       else revealExperience();
     } catch (cause) {
+      if (shouldStartSong && audioUnlockStarted) cancelAudioAfterWrongPassword();
       if (cause?.name === 'OperationError') {
         error.textContent = 'الرقم مش صح يا سلومة، جربي تاني';
       } else if (cause instanceof Error && cause.message) {
@@ -200,7 +305,8 @@
     experience.hidden = false;
     document.body.classList.remove('is-locked', 'is-opening');
     try { renderStory(); } catch (error) { console.error('[My Girl] Story rendering failed:', error); }
-    try { initAudio(); } catch (error) { console.error('[My Girl] Audio initialisation failed:', error); }
+    refreshAudioLyrics();
+    refreshAudioState();
     try { initMainInteractions(); } catch (error) { console.error('[My Girl] Main interactions failed:', error); }
     try { initAnimations(); } catch (error) { console.error('[My Girl] Animation initialisation failed:', error); }
     celebrate(125);
@@ -549,7 +655,7 @@
       bannerTimer = window.setTimeout(() => floating.classList.remove('show-banner'), 3600);
     };
     const updateLyrics = time => {
-      const lines = story.lyrics || [];
+      const lines = story && Array.isArray(story.lyrics) ? story.lyrics : [];
       if (!lines.length || !lyricCurrent) return;
       if (time < lines[0].time) {
         activeLyricIndex = -1;
@@ -610,6 +716,12 @@
         audio.pause();
         return;
       }
+      if (audioContext && audioGain) {
+        if (audioContext.state === 'suspended') audioContext.resume().catch(error => console.warn('[My Girl] AudioContext resume:', error));
+        const now = audioContext.currentTime;
+        audioGain.gain.cancelScheduledValues(now);
+        audioGain.gain.setValueAtTime(1, now);
+      }
       setStatus('بنحمّل الأغنية…');
       try {
         const attempt = audio.play();
@@ -659,10 +771,13 @@
       updateLyrics(0);
       setStatus('خلصت الأغنية… شغّليها تاني وقت ما تحبي');
     });
+    refreshAudioLyrics = () => updateLyrics(audio.currentTime);
+    refreshAudioState = () => updatePlayState();
     updateLyrics(0);
-    setStatus('اضغطي تشغيل لسماع تعيش ليا');
-    audio.preload = 'metadata';
-    audio.load();
+    updatePlayState();
+    setStatus('الأغنية هتبدأ مع فتح الحكاية');
+    audio.preload = 'auto';
+    if (audio.networkState === HTMLMediaElement.NETWORK_EMPTY) audio.load();
   }
 
   function initPromise() {
@@ -940,6 +1055,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => {
     initStars();
+    initAudio();
     initOpening();
   });
 })();

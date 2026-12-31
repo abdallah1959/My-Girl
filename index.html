@@ -20,7 +20,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
-  <script defer src="./assets/js/app.js?v=20270101-finalmobile3"></script>
+  <script defer src="./assets/js/app.js?v=20270101-autoplay1"></script>
 </head>
 <body class="is-locked">
   <div class="ambient-grain" aria-hidden="true"></div>
@@ -103,6 +103,9 @@
       <div class="midnight-bottom-note">نفس اللحظة… بداية حكاية جديدة <b>♥</b></div>
     </div>
   </section>
+
+  <!-- Audio engine lives outside the hidden page so the PIN tap can unlock playback -->
+  <audio class="global-audio-engine" id="story-audio" preload="auto" playsinline webkit-playsinline aria-hidden="true" tabindex="-1" src="./song.mp3?rev=20270101-autoplay1"></audio>
 
   <!-- Main experience; only rendered after decryption -->
   <div id="experience" hidden>
@@ -197,7 +200,7 @@
 
       <section class="section music-section" id="music">
         <div class="music-visual reveal"><div class="record-halo"></div><div class="record-disc" id="record-disc"><div class="record-label"><img src="./assets/images/song-cover.webp" alt="غلاف أغنية تعيش ليا"><span>تعيش ليا</span><small>ياسمين علي</small></div></div><div class="music-spark spark-one">✦</div><div class="music-spark spark-two">✧</div></div>
-        <div class="music-copy reveal"><span class="eyebrow">OUR SONG, WHENEVER YOU LIKE</span><h2>أغنية واحدة…<br><em>ومعنى كبير</em></h2><p>«تعيش ليا»… الأغنية اللي اخترتها لحكايتنا. خليها تشتغل لما تحبي؛ مفيش صوت هيبدأ لوحده.</p><div class="audio-player"><audio id="story-audio" preload="metadata" playsinline webkit-playsinline src="./song.mp3?rev=20270101-finalmobile3"></audio><button id="audio-toggle" class="audio-toggle" type="button" aria-label="تشغيل الأغنية">▶</button><div class="audio-details"><div class="audio-title"><strong>تعيش ليا</strong><span>أغنيتنا</span></div><input type="range" id="audio-progress" min="0" max="100" value="0" aria-label="تقدم الأغنية"><div class="audio-time"><span id="audio-current">0:00</span><span id="audio-duration">--:--</span></div></div><span class="audio-note">♫</span></div><p class="audio-status" id="audio-status" role="status" aria-live="polite">اضغطي تشغيل لسماع تعيش ليا</p><div class="lyrics-card" aria-live="polite"><span class="lyrics-kicker">كلمات الأغنية</span><p id="lyric-current">في ليلة دعيت وقولت يارب عوضني بحد امين</p><small id="lyric-next">الكلمات هتتحرك مع الأغنية</small><div class="lyric-progress"><span id="lyric-progress-fill"></span></div></div></div>
+        <div class="music-copy reveal"><span class="eyebrow">OUR SONG, WHENEVER YOU LIKE</span><h2>أغنية واحدة…<br><em>ومعنى كبير</em></h2><p>«تعيش ليا»… الأغنية اللي اخترتها لحكايتنا. خليها تشتغل لما تحبي؛ مفيش صوت هيبدأ لوحده.</p><div class="audio-player"><button id="audio-toggle" class="audio-toggle" type="button" aria-label="تشغيل الأغنية">▶</button><div class="audio-details"><div class="audio-title"><strong>تعيش ليا</strong><span>أغنيتنا</span></div><input type="range" id="audio-progress" min="0" max="100" value="0" aria-label="تقدم الأغنية"><div class="audio-time"><span id="audio-current">0:00</span><span id="audio-duration">--:--</span></div></div><span class="audio-note">♫</span></div><p class="audio-status" id="audio-status" role="status" aria-live="polite">اضغطي تشغيل لسماع تعيش ليا</p><div class="lyrics-card" aria-live="polite"><span class="lyrics-kicker">كلمات الأغنية</span><p id="lyric-current">في ليلة دعيت وقولت يارب عوضني بحد امين</p><small id="lyric-next">الكلمات هتتحرك مع الأغنية</small><div class="lyric-progress"><span id="lyric-progress-fill"></span></div></div></div>
       </section>
 
       <section class="section dates-section" id="dates">
