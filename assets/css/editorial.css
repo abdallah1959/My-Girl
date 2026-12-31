@@ -652,3 +652,16 @@ body{scrollbar-color:#b58a78 transparent}
   color:#b99b86;font:500 10px/1.8 'IBM Plex Sans Arabic',sans-serif;
 }
 .audio-status:empty{display:none}
+
+
+/* Salma's third portrait: raise the crop on small screens so her eyes stay in frame */
+@media(max-width:680px){
+  .photo-gallery > .photo-card:nth-child(5) img{
+    object-position:center 14% !important;
+  }
+}
+@media(max-width:390px){
+  .photo-gallery > .photo-card:nth-child(5) img{
+    object-position:center 9% !important;
+  }
+}
