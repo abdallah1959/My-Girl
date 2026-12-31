@@ -217,7 +217,10 @@
     $('#letter-title').textContent = story.letterTitle;
     const body = $('#letter-body');
     body.replaceChildren(el('p', 'shown', story.letterIntro));
-    story.letterParagraphs.forEach(paragraph => body.append(el('p', '', paragraph)));
+    story.letterParagraphs.forEach(paragraph => {
+      if (paragraph.startsWith('### ')) body.append(el('h4', 'letter-subhead', paragraph.slice(4)));
+      else body.append(el('p', '', paragraph));
+    });
     const showButton = $('#show-letter');
     showButton.addEventListener('click', () => {
       const expanded = body.classList.toggle('is-expanded');
@@ -355,6 +358,7 @@
     initAudio();
     initPromise();
     initWish();
+    initShareLink();
     initMobileNavigation();
   }
 
@@ -543,6 +547,30 @@
       } catch {
         input.select();
         showToast('حددي النص وانسخيه من هنا.');
+      }
+    });
+  }
+
+  function initShareLink() {
+    const button = $('#share-link');
+    if (!button) return;
+    button.addEventListener('click', async () => {
+      const url = window.location.origin + window.location.pathname;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: 'دفترنا — عبدالله وسلمى', text: 'رسالة صغيرة من عبدالله لسلومتي ❤️', url });
+          return;
+        }
+        await navigator.clipboard.writeText(url);
+        showToast('الرابط اتنسخ… خليه معاكي ♥');
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast('الرابط اتنسخ… خليه معاكي ♥');
+        } catch {
+          showToast('انسخي الرابط من شريط العنوان ♥');
+        }
       }
     });
   }
