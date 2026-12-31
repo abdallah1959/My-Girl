@@ -755,3 +755,104 @@ body:not(.is-locked) #story .quote-panel p{
   body:not(.is-locked) #story .timeline-copy p{font-size:13px!important;line-height:2!important}
   body:not(.is-locked) #story .timeline-date{font-size:10px!important}
 }
+
+
+/* SITE-WIDE READABILITY SYSTEM
+   Paper sections use deep ink; the intentional dark hero, music and promise panels
+   keep warm ivory type. This is deliberately site-wide, not a timeline-only patch. */
+body:not(.is-locked) #experience{
+  background:#f2ebdf!important;
+  color:#302a30!important;
+}
+body:not(.is-locked) #experience > .site-header{
+  color:#302a30!important;
+}
+body:not(.is-locked) #experience > .counter-band,
+body:not(.is-locked) #experience > .section:not(.music-section),
+body:not(.is-locked) #experience > .birthday-note-section,
+body:not(.is-locked) #experience > .site-footer{
+  color:#302a30!important;
+}
+body:not(.is-locked) #experience > .counter-band :is(h1,h2,h3,h4,p,small,label,span,b,strong,.eyebrow,.counter-caption,.elapsed-values),
+body:not(.is-locked) #experience > .section:not(.music-section) :is(h1,h2,h3,h4,p,small,label,li,.eyebrow,.timeline-date,.timeline-copy,.months-note,.month-number,.month-symbol,.date-label,.date-countdown,.card-topline,.question-index,.reserved-label,.first-meeting-copy,.capsule-lock,.capsule-message,.first-photo-note,.photo-heading,.paper-top,.paper-signature,.letter-side,.photo-card figcaption),
+body:not(.is-locked) #experience > .birthday-note-section :is(h1,h2,h3,h4,p,small,label),
+body:not(.is-locked) #experience > .site-footer :is(p,small,strong,.footer-small,.footer-monogram){
+  color:#51434a!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+body:not(.is-locked) #experience > .section:not(.music-section) :is(h1,h2,h3,h4){
+  color:#352b31!important;
+}
+body:not(.is-locked) #experience > .section:not(.music-section) :is(.eyebrow,.timeline-date,.month-number,.question-index,.date-label,.reserved-label){
+  color:#765044!important;
+}
+body:not(.is-locked) #experience > .section:not(.music-section) :is(p,li,.timeline-copy,.months-note,.first-meeting-copy,.capsule-lock,.capsule-message,.first-photo-note,.photo-heading,.letter-side){
+  color:#554950!important;
+}
+body:not(.is-locked) #experience > .section:not(.music-section) :is(a:not(.button),.text-button){
+  color:#71384b!important;
+  text-decoration-color:rgba(113,56,75,.35);
+}
+body:not(.is-locked) #experience > .counter-band .elapsed-values b,
+body:not(.is-locked) #experience > .section:not(.music-section) .date-countdown{
+  color:#71384b!important;
+}
+
+/* Keep the three intentional dark editorial panels readable in warm ivory. */
+body:not(.is-locked) #experience > .hero-section,
+body:not(.is-locked) #experience > .music-section,
+body:not(.is-locked) #experience > .promise-section{
+  color:#f5eadf!important;
+}
+body:not(.is-locked) #experience > .hero-section :is(h1,h2,h3,h4,p,small,span,.eyebrow,.hero-kicker,.hero-subtitle,.hero-signature,.hero-side-note,.hero-bottom-label,.hero-caption-line){
+  color:#f5eadf!important;
+  opacity:1!important;
+}
+body:not(.is-locked) #experience > .hero-section .hero-content h1 em,
+body:not(.is-locked) #experience > .hero-section .hero-signature .signature-heart{
+  color:#e1bd91!important;
+}
+body:not(.is-locked) #experience > .music-section :is(h1,h2,h3,h4,p,small,span,.eyebrow,.audio-title,.audio-time,.audio-status,.lyrics-kicker,#lyric-current,#lyric-next){
+  color:#f2e7dc!important;
+  opacity:1!important;
+}
+body:not(.is-locked) #experience > .music-section .music-copy h2 em,
+body:not(.is-locked) #experience > .music-section .audio-note,
+body:not(.is-locked) #experience > .music-section .music-copy .eyebrow{
+  color:#e2c39a!important;
+}
+body:not(.is-locked) #experience > .promise-section :is(h1,h2,h3,h4,p,small,span,.eyebrow,.promise-confirmation,.promise-button-text){
+  color:#f5eadf!important;
+  opacity:1!important;
+}
+body:not(.is-locked) #experience > .promise-section h2 em,
+body:not(.is-locked) #experience > .promise-section .promise-confirmation{
+  color:#e2c39a!important;
+}
+body:not(.is-locked) #experience > .site-header :is(a,b,small,.brand-caption,.header-date){
+  color:#40353b!important;
+  opacity:1!important;
+}
+body:not(.is-locked) #experience > .site-header .monogram{
+  color:#fff8f0!important;
+}
+@media(max-width:680px){
+  body:not(.is-locked) #experience > .section:not(.music-section) :is(p,li,.timeline-copy,.first-meeting-copy,.capsule-lock,.capsule-message,.first-photo-note,.photo-heading,.letter-side){
+    color:#493d43!important;
+    opacity:1!important;
+    font-size:clamp(13px,3.7vw,15px);
+    line-height:2!important;
+  }
+  body:not(.is-locked) #experience > .section:not(.music-section) :is(h2,h3,h4){
+    color:#30272e!important;
+    opacity:1!important;
+  }
+  body:not(.is-locked) #experience > .section:not(.music-section) .eyebrow{
+    color:#704457!important;
+    opacity:1!important;
+  }
+  body:not(.is-locked) #experience > .music-section :is(p,small,#lyric-current,#lyric-next){
+    color:#f2e7dc!important;
+  }
+}
