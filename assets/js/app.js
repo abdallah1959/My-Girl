@@ -12,6 +12,8 @@
   let countdownTimer = null;
   let toastTimer = null;
   let previousReason = -1;
+  let reasonDeck = [];
+  let reasonDeckPosition = 0;\n  let reasonDeck = [];\n  let reasonDeckPosition = 0;
   let pinValue = '';
   let scratchContext = null;
   let scratchDone = false;
@@ -216,19 +218,35 @@
   function renderLetter() {
     $('#letter-title').textContent = story.letterTitle;
     const body = $('#letter-body');
-    body.replaceChildren(el('p', 'shown', story.letterIntro));
-    story.letterParagraphs.forEach(paragraph => {
-      if (paragraph.startsWith('### ')) body.append(el('h4', 'letter-subhead', paragraph.slice(4)));
-      else body.append(el('p', '', paragraph));
-    });
     const showButton = $('#show-letter');
+    body.replaceChildren(el('p', 'letter-opening-line', story.letterIntro));
+    showButton.hidden = false;
     showButton.addEventListener('click', () => {
-      const expanded = body.classList.toggle('is-expanded');
-      showButton.innerHTML = expanded ? 'اقفلي الرسالة <span>↑</span>' : 'اقري الرسالة كاملة <span>←</span>';
-      if (expanded && window.gsap && !reducedMotion) {
-        window.gsap.fromTo($$('p', body), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .55, stagger: .07, ease: 'power2.out' });
-      }
-    }, { once: false });
+      if (body.dataset.opened === 'true') return;
+      body.dataset.opened = 'true';
+      showButton.hidden = true;
+      body.replaceChildren();
+      const paragraph = el('p', 'letter-text-flow');
+      const words = String(story.letterText || '').trim().split(/\\s+/);
+      const groups = [];
+      for (let index = 0; index < words.length; index += 12) groups.push(words.slice(index, index + 12).join(' '));
+      groups.forEach((group, index) => paragraph.append(el('span', 'letter-beat', group + (index < groups.length - 1 ? ' ' : ''))));
+      body.append(paragraph);
+      body.classList.add('is-expanded');
+      const beats = $('.letter-beat', paragraph);
+      if (window.IntersectionObserver && !reducedMotion) {
+        const observer = new IntersectionObserver((entries, currentObserver) => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-readable');
+            currentObserver.unobserve(entry.target);
+          });
+        }, { threshold: .12, rootMargin: '0px 0px -7% 0px' });
+        beats.forEach(beat => observer.observe(beat));
+      } else beats.forEach(beat => beat.classList.add('is-readable'));
+      if (window.gsap && !reducedMotion) window.gsap.fromTo(paragraph, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .8, ease: 'power3.out' });
+      window.setTimeout(() => paragraph.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' }), 100);
+    }, { once: true });
   }
 
   function renderMonths() {
@@ -279,17 +297,31 @@
       const card = el('article', 'question-card');
       card.append(el('span', 'question-index', `QUESTION 0${index + 1}`), el('h3', '', item.question));
       const options = el('div', 'question-options');
-      item.options.forEach(option => {
-        const button = el('button', '', option);
+      const reply = el('p', 'question-reply');
+      reply.hidden = true;
+      let saved = '';
+      try { saved = localStorage.getItem(`mygirl-question-${index}`) || ''; } catch { /* storage may be unavailable */ }
+      item.options.forEach(optionData => {
+        const option = typeof optionData === 'string' ? { label: optionData, reply: 'اختيار جميل ونحتفظ بيه في دفترنا' } : optionData;
+        const button = el('button', '', option.label);
         button.type = 'button';
+        if (saved === option.label) {
+          button.classList.add('selected');
+          reply.textContent = option.reply;
+          reply.hidden = false;
+        }
         button.addEventListener('click', () => {
-          $$('.question-options button', card).forEach(choice => choice.classList.toggle('selected', choice === button));
-          try { localStorage.setItem(`mygirl-question-${index}`, option); } catch { /* storage may be unavailable */ }
-          showToast('إجابة حلوة… نخليها ذكرى ♥');
+          $('.question-options button', card).forEach(choice => choice.classList.toggle('selected', choice === button));
+          reply.textContent = option.reply;
+          reply.hidden = false;
+          try { localStorage.setItem(`mygirl-question-${index}`, option.label); } catch { /* storage may be unavailable */ }
+          reply.classList.remove('is-shown');
+          requestAnimationFrame(() => reply.classList.add('is-shown'));
+          if (navigator.vibrate) navigator.vibrate(12);
         });
         options.append(button);
       });
-      card.append(options);
+      card.append(options, reply);
       holder.append(card);
     });
   }
@@ -344,13 +376,31 @@
       renderCapsule();
     }, 1000);
 
+    reasonDeck = [...story.reasons];
+    for (let i = reasonDeck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [reasonDeck[i], reasonDeck[j]] = [reasonDeck[j], reasonDeck[i]];
+    }
+    reasonDeckPosition = 0;
     $('#draw-reason').addEventListener('click', () => {
-      let index = Math.floor(Math.random() * story.reasons.length);
-      if (story.reasons.length > 1 && index === previousReason) index = (index + 1) % story.reasons.length;
-      previousReason = index;
+      if (!reasonDeck.length) return;
+      if (reasonDeckPosition >= reasonDeck.length) {
+        reasonDeck = [...story.reasons];
+        for (let i = reasonDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [reasonDeck[i], reasonDeck[j]] = [reasonDeck[j], reasonDeck[i]];
+        }
+        reasonDeckPosition = 0;
+      }
+      const jar = $('.jar-illustration');
       const slip = $('#reason-slip');
-      slip.textContent = story.reasons[index];
-      if (window.gsap && !reducedMotion) window.gsap.fromTo(slip, { autoAlpha: 0, y: 8, rotate: -1 }, { autoAlpha: 1, y: 0, rotate: 0, duration: .45, ease: 'back.out(1.5)' });
+      jar?.classList.remove('jar-rattling');
+      slip.classList.remove('is-unfolded');
+      void slip.offsetWidth;
+      jar?.classList.add('jar-rattling');
+      slip.textContent = reasonDeck[reasonDeckPosition++];
+      window.setTimeout(() => slip.classList.add('is-unfolded'), reducedMotion ? 0 : 220);
+      if (window.gsap && !reducedMotion) window.gsap.fromTo(slip, { autoAlpha: 0, y: -18, rotate: -5, scale: .94 }, { autoAlpha: 1, y: 0, rotate: 0, scale: 1, duration: .75, delay: .16, ease: 'back.out(1.55)' });
       if (navigator.vibrate) navigator.vibrate(18);
     });
 
@@ -441,7 +491,7 @@
     canvas.style.transition = 'opacity .55s ease, transform .55s ease';
     canvas.style.opacity = '0';
     canvas.style.transform = 'scale(1.04)';
-    $('#scratch-hint').hidden = true;
+    const scratchHint = $('#scratch-hint');\n    if (scratchHint) scratchHint.hidden = true;
     $('#scratch-status').textContent = 'اتكشفت المفاجأة… أول سحلب علينا ☕';
     celebrate(75);
     showToast('أول سحلب + شاورما… الوعد وعد ♥');
@@ -451,22 +501,58 @@
     const audio = $('#story-audio');
     const toggle = $('#audio-toggle');
     const floating = $('#floating-music');
+    const floatingIcon = $('#floating-music-icon');
     const progress = $('#audio-progress');
     const current = $('#audio-current');
     const duration = $('#audio-duration');
     const disc = $('#record-disc');
+    const lyricCurrent = $('#lyric-current');
+    const lyricNext = $('#lyric-next');
+    const lyricProgress = $('#lyric-progress-fill');
+    let bannerTimer = null;
+    let activeLyricIndex = -1;
     const format = seconds => {
       if (!Number.isFinite(seconds)) return '0:00';
       const safe = Math.max(0, Math.floor(seconds));
       return `${Math.floor(safe / 60)}:${pad(safe % 60)}`;
+    };
+    const showTrackBanner = () => {
+      floating.classList.add('show-banner');
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => floating.classList.remove('show-banner'), 3600);
+    };
+    const updateLyrics = time => {
+      const lines = story.lyrics || [];
+      if (!lines.length || !lyricCurrent) return;
+      let index = 0;
+      for (let i = 0; i < lines.length; i++) {
+        if (time >= lines[i].time) index = i;
+        else break;
+      }
+      if (index !== activeLyricIndex) {
+        activeLyricIndex = index;
+        lyricCurrent.classList.remove('lyric-enter');
+        lyricCurrent.textContent = lines[index].text;
+        requestAnimationFrame(() => lyricCurrent.classList.add('lyric-enter'));
+        if (lyricNext) lyricNext.textContent = lines[index + 1]?.text || 'آخر لحن في الأغنية';
+      }
+      const start = lines[index].time;
+      const end = lines[index + 1]?.time ?? Math.max(audio.duration || 226, start + 1);
+      const percentage = Math.max(0, Math.min(100, ((time - start) / Math.max(1, end - start)) * 100));
+      if (lyricProgress) lyricProgress.style.width = percentage + '%';
     };
     const updatePlayState = () => {
       const playing = !audio.paused;
       toggle.textContent = playing ? 'Ⅱ' : '▶';
       toggle.setAttribute('aria-label', playing ? 'إيقاف الأغنية' : 'تشغيل الأغنية');
       floating.classList.toggle('is-playing', playing);
-      floating.textContent = playing ? 'Ⅱ' : '♫';
+      if (floatingIcon) floatingIcon.textContent = playing ? 'Ⅱ' : '♫';
       disc.classList.toggle('is-playing', playing);
+      if (playing) showTrackBanner();
+      else {
+        clearTimeout(bannerTimer);
+        floating.classList.remove('show-banner');
+      }
     };
     const play = async () => {
       if (!audio.paused) { audio.pause(); return; }
@@ -481,47 +567,75 @@
     audio.addEventListener('timeupdate', () => {
       current.textContent = format(audio.currentTime);
       if (Number.isFinite(audio.duration) && audio.duration > 0) progress.value = String((audio.currentTime / audio.duration) * 100);
+      updateLyrics(audio.currentTime);
     });
     progress.addEventListener('input', () => {
-      if (Number.isFinite(audio.duration)) audio.currentTime = (Number(progress.value) / 100) * audio.duration;
+      if (Number.isFinite(audio.duration)) {
+        audio.currentTime = (Number(progress.value) / 100) * audio.duration;
+        updateLyrics(audio.currentTime);
+      }
     });
-    audio.addEventListener('ended', () => { progress.value = '0'; updatePlayState(); });
+    audio.addEventListener('ended', () => { progress.value = '0'; updatePlayState(); updateLyrics(0); });
+    updateLyrics(0);
   }
 
   function initPromise() {
     const button = $('#promise-button');
     const confirmation = $('#promise-confirmation');
     const text = $('.promise-button-text', button);
+    let holdStarted = 0;
+    let holdFrame = 0;
+    const holdDuration = 2200;
     const complete = () => {
       if (button.dataset.complete === 'true') return;
       button.dataset.complete = 'true';
       button.classList.remove('is-holding');
+      button.style.setProperty('--hold-progress', '1');
       button.disabled = true;
       text.textContent = 'الوعد اتختم بينا';
       confirmation.hidden = false;
+      try { localStorage.setItem('mygirl-promise-sealed', 'yes'); } catch { /* storage may be unavailable */ }
       celebrate(110);
-      showToast('اتختم الوعد… والباقي أفعال ♥');
+      showToast('اتختم الوعد… والباقي أفعال');
+    };
+    const update = now => {
+      if (!holdStarted || button.dataset.complete === 'true') return;
+      const amount = Math.min(1, (now - holdStarted) / holdDuration);
+      button.style.setProperty('--hold-progress', String(amount));
+      if (amount >= 1) {
+        holdFrame = 0;
+        complete();
+      } else holdFrame = requestAnimationFrame(update);
     };
     const start = event => {
-      if (button.disabled) return;
+      if (button.disabled || holdStarted) return;
       event.preventDefault();
-      clearTimeout(promiseTimer);
+      holdStarted = performance.now();
       button.classList.add('is-holding');
-      promiseTimer = setTimeout(complete, 2200);
+      button.style.setProperty('--hold-progress', '0');
+      holdFrame = requestAnimationFrame(update);
     };
     const cancel = () => {
-      clearTimeout(promiseTimer);
-      if (button.dataset.complete !== 'true') button.classList.remove('is-holding');
+      if (!holdStarted || button.dataset.complete === 'true') return;
+      holdStarted = 0;
+      cancelAnimationFrame(holdFrame);
+      holdFrame = 0;
+      button.classList.remove('is-holding');
+      button.style.setProperty('--hold-progress', '0');
     };
+    let saved = false;
+    try { saved = localStorage.getItem('mygirl-promise-sealed') === 'yes'; } catch { /* storage may be unavailable */ }
+    if (saved) complete();
     button.addEventListener('pointerdown', start);
     button.addEventListener('pointerup', cancel);
     button.addEventListener('pointerleave', cancel);
     button.addEventListener('pointercancel', cancel);
     button.addEventListener('contextmenu', event => event.preventDefault());
     button.addEventListener('keydown', event => {
-      if (event.key === ' ' || event.key === 'Enter') start(event);
+      if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) start(event);
     });
     button.addEventListener('keyup', cancel);
+    button.addEventListener('blur', cancel);
   }
 
   function initWish() {
@@ -548,6 +662,13 @@
         input.select();
         showToast('حددي النص وانسخيه من هنا.');
       }
+    });
+    $('#send-wish').addEventListener('click', () => {
+      const wish = input.value.trim();
+      if (!wish) { showToast('اكتبي أمنيتك الأول'); input.focus(); return; }
+      const message = 'يا عبدالله، دي أمنيتي ليك: ' + wish;
+      const url = 'https://wa.me/201004945341?text=' + encodeURIComponent(message);
+      window.open(url, '_blank', 'noopener,noreferrer');
     });
   }
 
