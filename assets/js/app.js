@@ -229,7 +229,7 @@
       showButton.hidden = true;
       body.replaceChildren();
       const paragraph = el('p', 'letter-text-flow');
-      const words = String(story.letterText || '').trim().split(/\\s+/);
+      const words = String(story.letterText || '').trim().split(/\s+/);
       const groups = [];
       for (let index = 0; index < words.length; index += 12) groups.push(words.slice(index, index + 12).join(' '));
       groups.forEach((group, index) => paragraph.append(el('span', 'letter-beat', group + (index < groups.length - 1 ? ' ' : ''))));
