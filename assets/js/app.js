@@ -18,8 +18,12 @@
   let scratchDone = false;
   let promiseTimer = null;
 
-  const toEnglishDigits = value => String(value).replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
-  const normaliseSecret = value => toEnglishDigits(value).trim().replace(/\s/g, '');
+  const toEnglishDigits = value => String(value).replace(/[٠-٩۰-۹]/g, digit => {
+    const code = digit.charCodeAt(0);
+    return String(code - (code >= 0x06f0 ? 0x06f0 : 0x0660));
+  });
+  const normaliseSecret = value => toEnglishDigits(value)
+    .replace(/[\s\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
   const base64Bytes = value => Uint8Array.from(atob(value), character => character.charCodeAt(0));
 
   function cairoParts(date = new Date()) {
@@ -154,7 +158,13 @@
       if (!testMode && Date.now() < unlockAt) startMidnightCountdown();
       else revealExperience();
     } catch (cause) {
-      error.textContent = cause instanceof Error && cause.message.includes('تحميل') ? cause.message : 'الرقم مش صح يا سلومة، جربي تاني';
+      if (cause?.name === 'OperationError') {
+        error.textContent = 'الرقم مش صح يا سلومة، جربي تاني';
+      } else if (cause instanceof Error && cause.message) {
+        error.textContent = cause.message;
+      } else {
+        error.textContent = 'حصلت مشكلة وإحنا بنفتح الرسالة. جرّبي تحديث الصفحة.';
+      }
       const card = $('.passcode-card');
       if (window.gsap && !reducedMotion && card) window.gsap.fromTo(card, { x: -7 }, { x: 0, duration: .42, ease: 'elastic.out(1, .3)', clearProps: 'x' });
       clearPin();
