@@ -514,41 +514,75 @@
 
   function renderQuestions() {
     const holder = $('#question-list');
-    if (!holder) return;
+    if (!holder || !story || !Array.isArray(story.questions)) return;
     holder.replaceChildren();
+
+    // A different, choice-specific fallback is used only if a question option
+    // is missing its authored reply in the encrypted story data.
+    const fallbackReplies = [
+      ['يا سلام على الاختيار ده يا سلومة، واضح إن ذوقك محتاج يتعمله برواز لوحده', 'اختيارك ده خلاني أبتسم، بس متفتكريش إني هسيبك تكسبيني في كل حاجة', 'كنت متوقع منك اختيار حلو، بس مش للدرجة دي يا بنتي'],
+      ['الإجابة دي شبهك، فيها لمسة دلع تخلي الواحد يوافق وهو بيضحك', 'طب كده لازم أسجل الاختيار ده في دفتر الحاجات اللي بتفرحني منك', 'إنتي اخترتي كده؟ خلاص أنا موافق بس ليا حق أعترض بدلع'],
+      ['ذوقك في الاختيارات خطر، كل مرة بتخليني أحبك أكتر', 'الإجابة دي محتاجة احتفال صغير وتصفيقة من قلبي', 'كنت هختار نفس إجابتك عشان واضح إننا بقينا بنفكر بنفس الطريقة'],
+      ['اختيار موفق يا سلومة، خدي عليه حضن افتراضي كبير', 'ضحكتيني باختيارك ده، انتي حتى في الإجابات ليكي بصمتك', 'الإجابة دي اتسجلت ومعاها ابتسامة من عبدالله'],
+      ['عارفة إنك كده بتخليني أبتسم للموبايل تاني؟', 'اختيارك ده له مكان مخصوص في أرشيف دلعك', 'خلاص يا ستي، اختيارك كسب الجولة دي وبجدارة'],
+      ['أنا بحب طريقة تفكيرك حتى وإنتي بتختاري بين حاجتين', 'الإجابة دي حلوة، بس وجودك أحلى من الاختيارات كلها', 'تم اعتماد الاختيار بختم الحب وموافقة عبدالله'],
+      ['يا بخت السؤال بإجابتك، ويا بختي أنا بيكي', 'اختيارك ده خلاني أقول لنفسي: البنت دي مفيش منها اتنين', 'الإجابة دي هتفضل فاكراني بابتسامتك'],
+      ['آخر سؤال وآخر اختيار، بس الدلع معاكي ملوش آخر', 'اختيارك اتسجل، والابتسامة اللي ظهرت عندي مش داخلة في الحفظ', 'كده خلصنا الأسئلة، بس أنا لسه عندي كلام حلو ليكي']
+    ];
+
     story.questions.forEach((item, index) => {
       const card = el('article', 'question-card');
-      card.append(el('span', 'question-index', `QUESTION 0${index + 1}`), el('h3', '', item.question));
+      card.append(
+        el('span', 'question-index', 'QUESTION ' + String(index + 1).padStart(2, '0')),
+        el('h3', '', item.question)
+      );
       const options = el('div', 'question-options');
-      const reply = el('p', 'question-reply');
-      reply.hidden = true;
+      options.setAttribute('role', 'group');
+      options.setAttribute('aria-label', item.question);
+
+      const storageKey = 'mygirl-question-' + index;
       let saved = '';
-      try { saved = localStorage.getItem(`mygirl-question-${index}`) || ''; } catch { /* storage may be unavailable */ }
-      item.options.forEach(optionData => {
-        const option = typeof optionData === 'string' ? { label: optionData, reply: 'اختيار جميل ونحتفظ بيه في دفترنا' } : optionData;
-        const button = el('button', '', option.label);
+      try { saved = localStorage.getItem(storageKey) || ''; } catch { /* storage may be unavailable */ }
+
+      (Array.isArray(item.options) ? item.options : []).forEach((optionData, optionIndex) => {
+        const option = typeof optionData === 'string'
+          ? { label: optionData, reply: '' }
+          : (optionData || { label: '', reply: '' });
+        const label = String(option.label || '');
+        if (!label) return;
+
+        const fallbackSet = fallbackReplies[index % fallbackReplies.length];
+        const fallbackReply = fallbackSet[optionIndex % fallbackSet.length];
+        const replyText = typeof option.reply === 'string' && option.reply.trim()
+          ? option.reply.trim()
+          : fallbackReply;
+
+        const button = el('button', '', label);
         button.type = 'button';
-        if (saved === option.label) {
-          button.classList.add('selected');
-          reply.textContent = option.reply;
-          reply.hidden = false;
-        }
+        button.setAttribute('aria-pressed', saved === label ? 'true' : 'false');
+        if (saved === label) button.classList.add('selected');
+
         button.addEventListener('click', () => {
-          $('.question-options button', card).forEach(choice => choice.classList.toggle('selected', choice === button));
-          reply.textContent = option.reply;
-          reply.hidden = false;
-          try { localStorage.setItem(`mygirl-question-${index}`, option.label); } catch { /* storage may be unavailable */ }
-          reply.classList.remove('is-shown');
-          requestAnimationFrame(() => reply.classList.add('is-shown'));
+          // Scope selection to this card only. Never querySelectorAll through $().
+          options.querySelectorAll('button').forEach(choice => {
+            const selected = choice === button;
+            choice.classList.toggle('selected', selected);
+            choice.setAttribute('aria-pressed', selected ? 'true' : 'false');
+          });
+
+          try { localStorage.setItem(storageKey, label); } catch { /* storage may be unavailable */ }
+
+          // Reuse the exact same bottom toast used by the coupon cards.
+          showToast(replyText);
           if (navigator.vibrate) navigator.vibrate(12);
         });
         options.append(button);
       });
-      card.append(options, reply);
+
+      card.append(options);
       holder.append(card);
     });
   }
-
   function renderStory() {
     if (!story) return;
     $('#hero-subtitle').textContent = story.subheadline;
