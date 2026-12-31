@@ -199,9 +199,10 @@
     const experience = $('#experience');
     experience.hidden = false;
     document.body.classList.remove('is-locked', 'is-opening');
-    renderStory();
-    initMainInteractions();
-    initAnimations();
+    try { renderStory(); } catch (error) { console.error('[My Girl] Story rendering failed:', error); }
+    try { initAudio(); } catch (error) { console.error('[My Girl] Audio initialisation failed:', error); }
+    try { initMainInteractions(); } catch (error) { console.error('[My Girl] Main interactions failed:', error); }
+    try { initAnimations(); } catch (error) { console.error('[My Girl] Animation initialisation failed:', error); }
     celebrate(125);
     window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
   }
@@ -241,7 +242,7 @@
       const paragraph = el('p', 'letter-text-flow');
       const words = String(story.letterText || '').trim().split(/\s+/);
       const groups = [];
-      for (let index = 0; index < words.length; index += 12) groups.push(words.slice(index, index + 12).join(' '));
+      for (let index = 0; index < words.length; index += 7) groups.push(words.slice(index, index + 7).join(' '));
       groups.forEach((group, index) => paragraph.append(el('span', 'letter-beat', group + (index < groups.length - 1 ? ' ' : ''))));
       body.append(paragraph);
       body.classList.add('is-expanded');
@@ -424,7 +425,6 @@
       }
     };
     // Keep the music player independent from the scratch-card canvas and other features.
-    startFeature('audio', initAudio);
     startFeature('scratch-card', initScratchCard);
     startFeature('promise', initPromise);
     startFeature('birthday-wish', initWish);
@@ -535,18 +535,18 @@
       console.error('[My Girl] Audio player markup is incomplete.');
       return;
     }
-    let bannerTimer = null;
+    let bannerTimer = 0;
     let activeLyricIndex = -1;
     const format = seconds => {
       if (!Number.isFinite(seconds)) return '0:00';
       const safe = Math.max(0, Math.floor(seconds));
-      return `${Math.floor(safe / 60)}:${pad(safe % 60)}`;
+      return Math.floor(safe / 60) + ':' + pad(safe % 60);
     };
     const setStatus = message => { if (status) status.textContent = message; };
     const showTrackBanner = () => {
       floating.classList.add('show-banner');
       clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => floating.classList.remove('show-banner'), 3600);
+      bannerTimer = window.setTimeout(() => floating.classList.remove('show-banner'), 3600);
     };
     const updateLyrics = time => {
       const lines = story.lyrics || [];
@@ -581,7 +581,7 @@
       toggle.setAttribute('aria-label', playing ? 'إيقاف الأغنية' : 'تشغيل الأغنية');
       floating.classList.toggle('is-playing', playing);
       if (floatingIcon) floatingIcon.textContent = playing ? 'Ⅱ' : '♫';
-      disc?.classList.toggle('is-playing', playing);
+      if (disc) disc.classList.toggle('is-playing', playing);
       if (playing) {
         setStatus('الأغنية شغالة دلوقتي');
         showTrackBanner();
@@ -591,27 +591,31 @@
         setStatus('الأغنية متوقفة');
       }
     };
-    const play = async () => {
+    const playbackError = error => {
+      console.error('[My Girl] Audio playback failed:', error);
+      if (error && error.name === 'NotAllowedError') {
+        setStatus('اضغطي تشغيل مرة تانية للسماح بالصوت');
+        showToast('المتصفح محتاج ضغطة مباشرة على زر التشغيل. جرّبي مرة تانية.');
+      } else if (error && error.name === 'NotSupportedError') {
+        setStatus('صيغة الأغنية مش مدعومة على الجهاز');
+        showToast('الجهاز مش قادر يشغّل ملف الأغنية.');
+      } else {
+        setStatus('مش قادرين نوصل لملف الأغنية');
+        showToast('ملف الأغنية ما اتحمّلاش. راجعي الاتصال وجربي تاني.');
+      }
+    };
+    // Call play() directly from the tap handler to preserve mobile user activation.
+    const play = () => {
       if (!audio.paused) {
         audio.pause();
         return;
       }
+      setStatus('بنحمّل الأغنية…');
       try {
-        if (audio.networkState === HTMLMediaElement.NETWORK_EMPTY) audio.load();
-        setStatus('بنحمّل الأغنية…');
-        await audio.play();
+        const attempt = audio.play();
+        if (attempt && typeof attempt.catch === 'function') attempt.catch(playbackError);
       } catch (error) {
-        console.error('[My Girl] Audio playback failed:', error);
-        if (error?.name === 'NotAllowedError') {
-          setStatus('اضغطي تشغيل مرة تانية للسماح بالصوت');
-          showToast('المتصفح منع التشغيل. اضغطي زر التشغيل مرة تانية.');
-        } else if (error?.name === 'NotSupportedError') {
-          setStatus('صيغة الأغنية مش مدعومة على الجهاز');
-          showToast('الجهاز مش قادر يشغّل ملف الأغنية.');
-        } else {
-          setStatus('مش قادرين نوصل لملف الأغنية');
-          showToast('ملف الأغنية ما اتحمّلاش. راجعي الاتصال وجربي تاني.');
-        }
+        playbackError(error);
       }
     };
     toggle.addEventListener('click', play);
@@ -626,15 +630,14 @@
     audio.addEventListener('waiting', () => setStatus('بنحمّل باقي الأغنية…'));
     audio.addEventListener('stalled', () => setStatus('الاتصال بالأغنية اتأخر…'));
     audio.addEventListener('error', () => {
-      const code = audio.error?.code;
+      const code = audio.error && audio.error.code;
       const messages = {
         1: 'تحميل الأغنية اتوقف',
         2: 'مشكلة في الاتصال بملف الأغنية',
         3: 'ملف الأغنية مش قادر يتقري',
         4: 'ملف الأغنية مش متاح أو صيغته غير مدعومة'
       };
-      const message = messages[code] || 'مش قادرين نوصل لملف الأغنية';
-      setStatus(message);
+      setStatus(messages[code] || 'مش قادرين نوصل لملف الأغنية');
       console.error('[My Girl] Audio element error:', { code, source: audio.currentSrc });
     });
     audio.addEventListener('timeupdate', () => {
@@ -661,6 +664,7 @@
     audio.preload = 'metadata';
     audio.load();
   }
+
   function initPromise() {
     const button = $('#promise-button');
     const confirmation = $('#promise-confirmation');
@@ -857,24 +861,61 @@
     };
     updateClock();
     setInterval(updateClock, 1000);
-    $('#show-envelope').addEventListener('click', () => {
-      $('#notification-card').hidden = true;
-      $('#envelope-scene').hidden = false;
-      if (window.gsap && !reducedMotion) window.gsap.fromTo('.envelope-scene > *', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .7, stagger: .12, ease: 'power3.out' });
+
+    const notification = $('#notification-card');
+    const envelopeScene = $('#envelope-scene');
+    const passcodeScreen = $('#passcode-screen');
+    const showEnvelope = $('#show-envelope');
+    const breakSeal = $('#break-seal');
+
+    showEnvelope.addEventListener('click', () => {
+      if (!envelopeScene.hidden) return;
+      showEnvelope.disabled = true;
+      envelopeScene.hidden = false;
+      if (window.gsap && !reducedMotion) {
+        window.gsap.set(envelopeScene, { autoAlpha: 0, y: 26 });
+        window.gsap.timeline({
+          onComplete: () => {
+            notification.hidden = true;
+            envelopeScene.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showEnvelope.disabled = false;
+          }
+        })
+        .to(notification, { autoAlpha: 0, y: -14, scale: .985, duration: .28, ease: 'power2.in' })
+        .fromTo(envelopeScene, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: .72, ease: 'power3.out' }, '-=.02')
+        .fromTo('.envelope-wrap', { scale: .92, rotation: -2 }, { scale: 1, rotation: 0, duration: .85, ease: 'elastic.out(1, .72)' }, '-=.34');
+      } else {
+        notification.hidden = true;
+        envelopeScene.scrollIntoView({ behavior: 'auto', block: 'center' });
+        showEnvelope.disabled = false;
+      }
     });
-    $('#break-seal').addEventListener('click', () => {
+
+    breakSeal.addEventListener('click', () => {
       const envelope = $('#envelope-wrap');
+      if (envelope.dataset.opening === 'true') return;
+      envelope.dataset.opening = 'true';
+      breakSeal.disabled = true;
+      const revealPin = () => {
+        envelopeScene.hidden = true;
+        passcodeScreen.hidden = false;
+        passcodeScreen.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+        if (window.gsap && !reducedMotion) {
+          window.gsap.fromTo('.passcode-card', { autoAlpha: 0, y: 22, scale: .97 }, { autoAlpha: 1, y: 0, scale: 1, duration: .72, ease: 'power3.out' });
+        }
+      };
       envelope.classList.add('is-open');
       if (window.gsap && !reducedMotion) {
-        window.gsap.to('.wax-seal', { scale: 1.6, rotation: 18, autoAlpha: 0, duration: .45, ease: 'back.in(1.7)' });
-        window.gsap.to('.letter-peek', { y: -100, duration: .8, delay: .28, ease: 'power3.out' });
+        window.gsap.timeline({ onComplete: revealPin })
+          .to('.wax-seal', { scale: 1.65, rotation: 18, autoAlpha: 0, duration: .38, ease: 'back.in(1.7)' })
+          .to('.envelope-flap', { rotateX: 180, transformOrigin: '50% 0%', duration: .62, ease: 'power3.inOut' }, '-=.04')
+          .to('.letter-peek', { y: -104, autoAlpha: 1, duration: .7, ease: 'power3.out' }, '-=.32')
+          .to('.envelope-wrap', { scale: .985, duration: .18 }, '-=.12');
+      } else {
+        revealPin();
       }
-      setTimeout(() => {
-        $('#envelope-scene').hidden = true;
-        $('#passcode-screen').hidden = false;
-        if (window.gsap && !reducedMotion) window.gsap.fromTo('.passcode-card', { autoAlpha: 0, y: 20, scale: .98 }, { autoAlpha: 1, y: 0, scale: 1, duration: .65, ease: 'power3.out' });
-      }, reducedMotion ? 20 : 720);
     });
+
     $('#keypad').addEventListener('click', event => {
       const key = event.target.closest('[data-key]');
       if (!key || pinValue.length >= 4) return;
@@ -885,7 +926,7 @@
     $('#delete-key').addEventListener('click', () => { pinValue = pinValue.slice(0, -1); setPinDots(); });
     $('#clear-key').addEventListener('click', clearPin);
     document.addEventListener('keydown', event => {
-      if ($('#passcode-screen').hidden || event.target.matches('input, textarea')) return;
+      if (passcodeScreen.hidden || event.target.matches('input, textarea')) return;
       const key = toEnglishDigits(event.key);
       if (/^[0-9]$/.test(key) && pinValue.length < 4) {
         pinValue += key;
@@ -897,7 +938,6 @@
       }
     });
   }
-
   document.addEventListener('DOMContentLoaded', () => {
     initStars();
     initOpening();

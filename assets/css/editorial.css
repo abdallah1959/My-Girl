@@ -655,13 +655,51 @@ body{scrollbar-color:#b58a78 transparent}
 
 
 /* Salma's third portrait: raise the crop on small screens so her eyes stay in frame */
+@media(max-width:680px){.photo-gallery > .photo-card:nth-child(5) img{object-position:100% 50% !important}}
+@media(max-width:390px){.photo-gallery > .photo-card:nth-child(5) img{object-position:100% 50% !important}}
+
+
+/* Final phone-first alignment and contrast */
+.passcode-card .keypad{
+  display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
+  direction:ltr!important;unicode-bidi:isolate;gap:10px
+}
+.passcode-card .keypad button{
+  flex:0 0 calc((100% - 20px)/3);width:calc((100% - 20px)/3);
+  min-width:0;direction:ltr!important;text-align:center;font-variant-numeric:tabular-nums
+}
+.notification-open{
+  display:flex!important;direction:rtl!important;flex-direction:row!important;
+  align-items:center;justify-content:flex-start!important;gap:10px;
+  min-height:48px;padding:12px 15px!important
+}
+.notification-open span{order:0;font-size:18px;line-height:1}
+.lock-bottom{
+  width:100%;display:flex;align-items:center;justify-content:center;
+  text-align:center;direction:rtl;padding-inline:14px
+}
+.lock-bottom .lock-chevron{display:none!important}
+.envelope-scene{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.envelope-wrap{perspective:1100px;transform-style:preserve-3d}
+.envelope-flap{transform-origin:50% 0%;backface-visibility:hidden;transform-style:preserve-3d}
+.letter-peek{will-change:transform,opacity}
+.letter-beat{display:inline;opacity:.08;filter:blur(1.2px);transition:opacity .68s ease,filter .68s ease}
+.letter-beat.is-readable{opacity:1;filter:blur(0)}
 @media(max-width:680px){
-  .photo-gallery > .photo-card:nth-child(5) img{
-    object-position:center 14% !important;
-  }
+  .lock-time-wrap{padding-top:max(26px,env(safe-area-inset-top))}
+  .notification-card{width:min(100%,430px);max-width:100%;margin-inline:auto}
+  .notification-copy p{overflow-wrap:anywhere}
+  .notification-open{width:100%;margin-top:10px}
+  .envelope-heading{padding-inline:14px;text-align:center}
+  .envelope-wrap{max-width:86vw}
+  .passcode-screen{padding-inline:14px}
+  .passcode-card{width:min(380px,100%);margin-inline:auto}
+  .passcode-card .keypad{width:min(276px,100%);margin-inline:auto;gap:9px}
+  .passcode-card .keypad button{height:clamp(49px,13.8vw,56px);min-height:49px}
+  .letter-text-flow{max-width:100%;overflow-wrap:anywhere}
 }
 @media(max-width:390px){
-  .photo-gallery > .photo-card:nth-child(5) img{
-    object-position:center 9% !important;
-  }
+  .passcode-card .keypad{width:min(252px,100%);gap:8px}
+  .passcode-card .keypad button{height:50px;min-height:50px}
+  .notification-copy p{font-size:12px!important;line-height:1.85!important}
 }
