@@ -493,7 +493,8 @@
     canvas.style.transition = 'opacity .55s ease, transform .55s ease';
     canvas.style.opacity = '0';
     canvas.style.transform = 'scale(1.04)';
-    const scratchHint = $('#scratch-hint');\n    if (scratchHint) scratchHint.hidden = true;
+    const scratchHint = $('#scratch-hint');
+    if (scratchHint) scratchHint.hidden = true;
     $('#scratch-status').textContent = 'اتكشفت المفاجأة… أول سحلب علينا ☕';
     celebrate(75);
     showToast('أول سحلب + شاورما… الوعد وعد ♥');
