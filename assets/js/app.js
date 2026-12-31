@@ -596,7 +596,7 @@
     let holdStarted = 0;
     let holdFrame = 0;
     const holdDuration = 2200;
-    const complete = () => {
+    const complete = (silent = false) => {
       if (button.dataset.complete === 'true') return;
       button.dataset.complete = 'true';
       button.classList.remove('is-holding');
@@ -605,8 +605,10 @@
       text.textContent = 'الوعد اتختم بينا';
       confirmation.hidden = false;
       try { localStorage.setItem('mygirl-promise-sealed', 'yes'); } catch { /* storage may be unavailable */ }
-      celebrate(110);
-      showToast('اتختم الوعد… والباقي أفعال');
+      if (!silent) {
+        celebrate(110);
+        showToast('اتختم الوعد… والباقي أفعال');
+      }
     };
     const update = now => {
       if (!holdStarted || button.dataset.complete === 'true') return;
@@ -635,7 +637,7 @@
     };
     let saved = false;
     try { saved = localStorage.getItem('mygirl-promise-sealed') === 'yes'; } catch { /* storage may be unavailable */ }
-    if (saved) complete();
+    if (saved) complete(true);
     button.addEventListener('pointerdown', start);
     button.addEventListener('pointerup', cancel);
     button.addEventListener('pointerleave', cancel);
