@@ -4,7 +4,7 @@
   --night:#100d20;--night-2:#19132d;--plum:#2a1c3d;--plum-2:#3a2346;
   --wine:#572b4a;--rose:#e88ba6;--rose-light:#f4b4c4;--gold:#e7bd80;--gold-light:#f7dfb0;
   --paper:#f5eadb;--paper-ink:#49364a;--cream:#fff7ed;--muted:#b9adbd;--line:rgba(244,220,190,.17);
-  --serif:'Cormorant Garamond','Alexandria',Georgia,serif;--sans:'Alexandria',sans-serif;
+  --serif:'Noto Naskh Arabic',serif;--sans:'IBM Plex Sans Arabic',sans-serif;
   --ease:cubic-bezier(.2,.75,.25,1);--shadow:0 30px 90px rgba(0,0,0,.35);--max:1180px;
 }
 *{box-sizing:border-box}
