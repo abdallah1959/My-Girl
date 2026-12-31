@@ -527,6 +527,13 @@
     const updateLyrics = time => {
       const lines = story.lyrics || [];
       if (!lines.length || !lyricCurrent) return;
+      if (time < lines[0].time) {
+        activeLyricIndex = -1;
+        lyricCurrent.textContent = 'خلي الأغنية تبدأ… والكلمات هتيجي في معادها';
+        if (lyricNext) lyricNext.textContent = lines[0].text;
+        if (lyricProgress) lyricProgress.style.width = '0%';
+        return;
+      }
       let index = 0;
       for (let i = 0; i < lines.length; i++) {
         if (time >= lines[i].time) index = i;
