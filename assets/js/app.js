@@ -605,8 +605,13 @@
       [reasonDeck[i], reasonDeck[j]] = [reasonDeck[j], reasonDeck[i]];
     }
     reasonDeckPosition = 0;
-    $('#draw-reason').addEventListener('click', () => {
-      if (!reasonDeck.length) return;
+    const drawReasonButton = $('#draw-reason');
+    drawReasonButton.addEventListener('click', () => {
+      // Ignore rapid extra taps while the previous paper slip is still unfolding.
+      if (drawReasonButton.disabled || !reasonDeck.length) return;
+      drawReasonButton.disabled = true;
+      window.setTimeout(() => { drawReasonButton.disabled = false; }, reducedMotion ? 80 : 820);
+
       if (reasonDeckPosition >= reasonDeck.length) {
         reasonDeck = [...jarReasons];
         for (let i = reasonDeck.length - 1; i > 0; i--) {
@@ -615,15 +620,24 @@
         }
         reasonDeckPosition = 0;
       }
+
       const jar = $('.jar-illustration');
       const slip = $('#reason-slip');
+
+      // Restart one CSS animation from a clean, invisible folded-paper state.
       jar?.classList.remove('jar-rattling');
+      if (jar) void jar.offsetWidth;
       slip.classList.remove('is-unfolded');
+      slip.textContent = reasonDeck[reasonDeckPosition++];
       void slip.offsetWidth;
       jar?.classList.add('jar-rattling');
-      slip.textContent = reasonDeck[reasonDeckPosition++];
-      window.setTimeout(() => slip.classList.add('is-unfolded'), reducedMotion ? 0 : 220);
-      if (window.gsap && !reducedMotion) window.gsap.fromTo(slip, { autoAlpha: 0, y: -18, rotate: -5, scale: .94 }, { autoAlpha: 1, y: 0, rotate: 0, scale: 1, duration: .75, delay: .16, ease: 'back.out(1.55)' });
+
+      if (reducedMotion) {
+        slip.classList.add('is-unfolded');
+      } else {
+        requestAnimationFrame(() => slip.classList.add('is-unfolded'));
+      }
+
       if (navigator.vibrate) navigator.vibrate(18);
     });
 

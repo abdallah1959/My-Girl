@@ -413,12 +413,21 @@ button{-webkit-tap-highlight-color:transparent}
   border:1px solid rgba(176,139,101,.45);border-radius:2px;
   background:linear-gradient(135deg,#f8efdf,#e8d6bf);color:#583e49;
   box-shadow:0 8px 19px rgba(0,0,0,.15);font:600 15px/1.85 'Noto Naskh Arabic',serif;
-  transform-origin:50% 0;transform:perspective(600px) rotateX(-12deg) translateY(-5px);
+  transform-origin:50% 0;
+  opacity:0;
+  transform:perspective(600px) rotateX(-76deg) translateY(-24px) scale(.95);
+  backface-visibility:hidden;
+  will-change:transform,opacity;
 }
 .reason-slip:before,.reason-slip:after{content:"";position:absolute;top:8px;bottom:8px;width:1px;background:rgba(167,123,88,.25)}
 .reason-slip:before{right:8px}.reason-slip:after{left:8px}
-.reason-slip.is-unfolded{animation:paperUnfold .58s cubic-bezier(.2,.8,.2,1) both}
-@keyframes paperUnfold{0%{opacity:0;transform:perspective(600px) rotateX(-70deg) translateY(-22px) scale(.92)}65%{opacity:1;transform:perspective(600px) rotateX(8deg) translateY(2px)}100%{transform:perspective(600px) rotateX(0) translateY(0)}}
+.reason-slip.is-unfolded{animation:paperUnfold .76s cubic-bezier(.2,.78,.22,1) both}
+@keyframes paperUnfold{
+  0%{opacity:0;transform:perspective(600px) rotateX(-76deg) translateY(-28px) scale(.95)}
+  48%{opacity:1;transform:perspective(600px) rotateX(9deg) translateY(-7px) scale(1.015)}
+  72%{opacity:1;transform:perspective(600px) rotateX(-3deg) translateY(1px) scale(1)}
+  100%{opacity:1;transform:perspective(600px) rotateX(0) translateY(0) scale(1)}
+}
 
 /* Scratch ticket: keep one instruction only */
 .scratch-area{position:relative;touch-action:none;overflow:hidden;isolation:isolate}
@@ -610,6 +619,7 @@ body{scrollbar-color:#b58a78 transparent}
 @media(prefers-reduced-motion:reduce){
   .letter-beat{opacity:1!important;transition:none!important}
   .jar-illustration,.reason-slip,.floating-music:after{animation:none!important}
+  .reason-slip.is-unfolded{opacity:1!important;transform:perspective(600px) rotateX(0) translateY(0) scale(1)!important}
 }
 
 /* Heart-shaped playhead */
