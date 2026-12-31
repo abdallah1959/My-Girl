@@ -235,7 +235,7 @@
       groups.forEach((group, index) => paragraph.append(el('span', 'letter-beat', group + (index < groups.length - 1 ? ' ' : ''))));
       body.append(paragraph);
       body.classList.add('is-expanded');
-      const beats = $('.letter-beat', paragraph);
+      const beats = $$('.letter-beat', paragraph);
       if (window.IntersectionObserver && !reducedMotion) {
         const observer = new IntersectionObserver((entries, currentObserver) => {
           entries.forEach(entry => {
