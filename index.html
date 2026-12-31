@@ -42,14 +42,14 @@
       </div>
 
       <div class="notification-card" id="notification-card">
-        <div class="notification-app"><span class="notification-avatar">ع</span><span>رسالة خاصة</span><time>دلوقتي</time></div>
+        <div class="notification-app"><img class="notification-avatar" src="./assets/images/abdallah-seaside.webp" alt="عبدالله"><span>رسالة خاصة</span><time>دلوقتي</time></div>
         <div class="notification-copy">
           <strong>عبدالله</strong>
-          <p>يا سلومتي، آخر ليلة في السنة حبيت أسيبلك الكلام ده هنا… عشان ترجعي له وقت ما تحبي. ❤️</p>
+          <p>يا سلومتي آخر ليلة في السنة حبيت أسيبلك الكلام ده هنا عشان ترجعي له وقت ما تحبي</p>
         </div>
         <button class="notification-open" id="show-envelope" type="button" aria-label="افتحي الرسالة">افتحي الرسالة <span>↗</span></button>
       </div>
-      <div class="lock-bottom"><span>اسحبي قلبك ناحية الحكاية</span><span class="lock-chevron">⌄</span></div>
+      <div class="lock-bottom"><span>لمسة واحدة وتبدأ الحكاية</span><span class="lock-chevron" aria-hidden="true">↓</span></div>
     </section>
 
     <!-- Wax-sealed envelope -->
@@ -75,7 +75,7 @@
         <div class="passcode-emblem">✦</div>
         <span class="eyebrow">ONLY YOU KNOW THE KEY</span>
         <h2>مفتاح الحكاية بينا</h2>
-        <p>اكتبي يوم البداية… أو الاسم اللي ملوش معنى غير عندنا.</p>
+        <p>اكتبي تاريخ أول يوم اتكلمنا فيه</p>
         <div class="pin-dots" id="pin-dots" aria-label="أربع خانات لكلمة السر">
           <span></span><span></span><span></span><span></span>
         </div>
@@ -85,13 +85,8 @@
           <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
           <button type="button" class="key-aux" id="delete-key" aria-label="مسح آخر رقم">⌫</button><button type="button" data-key="0">0</button><button type="button" class="key-aux" id="clear-key" aria-label="مسح الكل">↺</button>
         </div>
-        <div class="passphrase-switch" id="passphrase-switch"><span>فاكرة الاسم؟</span><button type="button" id="switch-word">اكتبي «ليلى» بدل الأرقام</button></div>
-        <div class="word-entry" id="word-entry" hidden>
-          <input id="passphrase" type="password" placeholder="اسم بنتنا الصغيرة…" autocomplete="off" aria-label="اكتبي الاسم السري">
-          <button id="unlock-word" type="button">افتحي الحكاية</button>
-        </div>
-        <p class="passcode-error" id="passcode-error" role="status" aria-live="polite"></p>
-        <span class="privacy-note">✧ الكلام اللي جوا متقفل بتشفير، مش مجرد شاشة مخفية ✧</span>
+                <p class="passcode-error" id="passcode-error" role="status" aria-live="polite"></p>
+        <span class="privacy-note">المفتاح هو تاريخ أول يوم اتكلمنا فيه</span>
       </div>
     </section>
   </main>
@@ -151,7 +146,7 @@
       </section>
 
       <section class="section story-section" id="story">
-        <div class="section-heading reveal"><span class="eyebrow">CHAPTER 01 · HOW IT BEGAN</span><h2>خمس أيام…<br><em>وبداية حكاية</em></h2><p>من لايف تيك توك للجروب، ومن الجروب للخاص. دي المحطات اللي حصلت فعلًا، والباقي لسه مستنينا.</p></div>
+        <div class="section-heading reveal"><span class="eyebrow">CHAPTER 01 · HOW IT BEGAN</span><h2>بداية صغيرة…<br><em>وحكاية لسه بتتكتب</em></h2><p>من لايف تيك توك للجروب، ومن الجروب للخاص. دي المحطات اللي حصلت فعلًا، والباقي لسه مستنينا.</p></div>
         <div class="timeline-wrap"><div class="timeline-line"></div><div id="timeline-list" class="timeline-list"></div></div>
         <div class="quote-panel reveal"><span class="quote-mark">“</span><p>شاتنا ده بيتنا لحد ميجي بيتنا الحقيقي</p><span>— كلمة منك، وفضلت معايا</span><span class="quote-heart">♡</span></div>
       </section>
@@ -162,34 +157,35 @@
           <p>دي صورنا الحقيقية؛ كل واحد في مكانه، وكل صورة ليها وقتها. أما أول صورة تجمعنا، فمش هنستعجلها… هنسيب لها مكانها لحد ما تيجي لحظتها.</p>
         </div>
         <div class="photo-gallery">
-          <figure class="photo-card photo-wide reveal"><img src="./assets/images/salma-portrait.webp" alt="صورة سلمى" width="960" height="1280" loading="lazy" decoding="async"><figcaption><span>01 / SALMA</span><strong>سلومة</strong></figcaption></figure>
+          <figure class="photo-card photo-wide reveal"><img src="./assets/images/salma-portrait.webp" alt="صورة سلمى" width="960" height="1280" loading="lazy" decoding="async"><figcaption><span>01 / SALMA</span><strong>ضحكة سلومة</strong></figcaption></figure>
           <figure class="photo-card reveal"><img src="./assets/images/abdallah-seaside.webp" alt="صورة عبدالله على البحر" width="720" height="1280" loading="lazy" decoding="async"><figcaption><span>01 / ABDALLAH</span><strong>توتي</strong></figcaption></figure>
-          <figure class="photo-card reveal"><img src="./assets/images/salma-outdoor.webp" alt="صورة سلمى في يوم صيفي" width="939" height="1299" loading="lazy" decoding="async"><figcaption><span>02 / SALMA</span><strong>ضحكة سلومة</strong></figcaption></figure>
+          <figure class="photo-card reveal"><img src="./assets/images/salma-outdoor.webp" alt="صورة سلمى" width="939" height="1299" loading="lazy" decoding="async"><figcaption><span>02 / SALMA</span><strong>لقطة من يومها</strong></figcaption></figure>
           <figure class="photo-card reveal"><img src="./assets/images/abdallah-cafe.webp" alt="صورة عبدالله في كافيه" width="1125" height="1500" loading="lazy" decoding="async"><figcaption><span>02 / ABDALLAH</span><strong>عبدالله</strong></figcaption></figure>
           <figure class="photo-card reveal"><img src="./assets/images/salma-soft.webp" alt="صورة أخرى لسلمى" width="844" height="1500" loading="lazy" decoding="async"><figcaption><span>03 / SALMA</span><strong>سلومتي</strong></figcaption></figure>
           <figure class="photo-card reveal"><img src="./assets/images/abdallah-arch.webp" alt="صورة عبدالله" width="768" height="1337" loading="lazy" decoding="async"><figcaption><span>03 / ABDALLAH</span><strong>عبدالله</strong></figcaption></figure>
         </div>
         <div class="first-photo-note reveal">
-          <span class="note-mark">♡</span><div><h3>محجوز لأول مرة نتقابل</h3><p>مش هنركّب صورتين على بعض. أول صورة لينا هتكون من يوم حقيقي… وهنحطها هنا لما يحصل.</p></div>
+          <div class="first-meeting-frame"><span class="frame-corner frame-corner-a"></span><span class="frame-corner frame-corner-b"></span><span class="frame-symbol">A <i>×</i> S</span><span class="frame-rule"></span><strong>محجوز لأول صورة لينا</strong><small>THE FIRST TIME WE MEET</small></div>
+          <p>لما نتقابل لأول مرة هتبقى اللحظة دي أول صورة حقيقية لينا وهنحطها هنا زي ما هي</p>
         </div>
       </section>
 
       <section class="section letter-section" id="letter">
         <div class="letter-side reveal"><span class="eyebrow">A LETTER, JUST FOR YOU</span><h2>كلام كان<br><em>نفسي يوصلك</em></h2><p>مش لازم نقول كل حاجة في يوم واحد. بس في كلام حبيت يبقى موجود، ترجعي له وقت ما تحبي.</p><div class="letter-stamp">A<br><span>♥</span>S</div></div>
-        <article class="letter-paper reveal"><div class="paper-top"><span>DECEMBER 31, 2026</span><span class="paper-flower">✿</span></div><div class="paper-rule"></div><h3 id="letter-title">من عبدالله لسلومتي</h3><div id="letter-body" class="letter-body"><p>يا سلومة،</p></div><button class="text-button" id="show-letter" type="button">اقري الرسالة كاملة <span>←</span></button><div class="paper-signature">With all my heart,<strong>عبدالله</strong></div></article>
+        <article class="letter-paper reveal"><div class="paper-top"><span>DECEMBER 31, 2026</span><span class="paper-flower">✿</span></div><div class="paper-rule"></div><h3 id="letter-title">من عبدالله لسلومتي</h3><div id="letter-body" class="letter-body"><p>يا سلومة،</p></div><button class="text-button" id="show-letter" type="button">افتحي الخطاب <span>↙</span></button><div class="paper-signature">With all my heart,<strong>عبدالله</strong></div></article>
       </section>
 
       <section class="section little-things-section" id="little-things">
         <div class="section-heading centered reveal"><span class="eyebrow">THE LITTLE THINGS I LOVE</span><h2>حاجات صغيرة…<br><em>بتفرق معايا كتير</em></h2><p>كل دوسة تطلعلك سبب من الأسباب اللي بتخليني أحب تفاصيلك.</p></div>
         <div class="interactive-grid">
           <article class="feature-card love-jar-card reveal"><div class="card-topline"><span>01 / THE LOVE JAR</span><span>♡</span></div><div class="jar-illustration"><div class="jar-lid"></div><div class="jar-glass"><span>♥</span><i></i><i></i><i></i></div><div class="jar-glow"></div></div><h3>برطمان «ليه بحبك»</h3><p>كل مرة تدوسي، هتلاقي سبب جديد.</p><div class="reason-slip" id="reason-slip" aria-live="polite">مستعدة تعرفي أول سبب؟</div><button class="button button-outline" id="draw-reason" type="button">طلّعي ورقة <span>↗</span></button></article>
-          <article class="feature-card scratch-card reveal"><div class="card-topline"><span>02 / A LITTLE SURPRISE</span><span>✦</span></div><div class="scratch-header"><span class="scratch-icon">✧</span><span>SCRATCH & REVEAL</span></div><h3>خدشي الكارت</h3><p>فيه مفاجأة صغيرة مستنياكي تحت اللمعة.</p><div class="scratch-area" id="scratch-area"><div class="scratch-reveal"><span class="ticket-small">A LITTLE COUPON</span><strong>أول سحلب<br>على حسابي ☕</strong><span>+ شاورما على مزاجك</span><small>VALID FOR OUR FIRST WINTER DATE</small></div><canvas id="scratch-canvas" aria-label="اخدشي هنا لاكتشاف الكوبون"></canvas><span class="scratch-hint" id="scratch-hint">اخدشي بإصبعك أو بالماوس</span></div><div class="scratch-status" id="scratch-status">اكشفي المفاجأة بنفسك</div></article>
+          <article class="feature-card scratch-card reveal"><div class="card-topline"><span>02 / A LITTLE SURPRISE</span><span>✦</span></div><div class="scratch-header"><span class="scratch-icon">✧</span><span>SCRATCH & REVEAL</span></div><h3>خدشي الكارت</h3><p>تحت الطبقة دي كوبون لأول خروجة شتا.</p><div class="scratch-area" id="scratch-area"><div class="scratch-reveal"><span class="ticket-small">A LITTLE COUPON</span><strong>أول سحلب<br>على حسابي ☕</strong><span>+ شاورما على مزاجك</span><small>VALID FOR OUR FIRST WINTER DATE</small></div><canvas id="scratch-canvas" aria-label="اكشفي الكارت"></canvas></div><div class="scratch-status" id="scratch-status">اكشفي المفاجأة بنفسك</div></article>
         </div>
         <div class="voucher-row" id="voucher-row"></div>
       </section>
 
       <section class="section questions-section" id="questions">
-        <div class="section-heading centered reveal"><span class="eyebrow">A FEW QUESTIONS FOR US</span><h2>أسئلة صغيرة…<br><em>وإجابات تفضل ذكرى</em></h2><p>اختاري إجابتك على راحتك. كل إجابة بتتحفظ على نفس الجهاز اللي بتفتحي منه الموقع.</p></div>
+        <div class="section-heading centered reveal"><span class="eyebrow">A FEW QUESTIONS FOR US</span><h2>أسئلة صغيرة…<br><em>وإجابات تفضل ذكرى</em></h2><p>اختاري على راحتك وكل إجابة ليها تعليق صغير مخصوص ليكي</p></div>
         <div class="question-list" id="question-list"></div>
       </section>
 
@@ -200,8 +196,8 @@
       </section>
 
       <section class="section music-section" id="music">
-        <div class="music-visual reveal"><div class="record-halo"></div><div class="record-disc" id="record-disc"><div class="record-label"><span>تعيش ليا</span><small>OUR SONG</small><i>♥</i></div></div><div class="music-spark spark-one">✦</div><div class="music-spark spark-two">✧</div></div>
-        <div class="music-copy reveal"><span class="eyebrow">OUR SONG, WHENEVER YOU LIKE</span><h2>أغنية واحدة…<br><em>ومعنى كبير</em></h2><p>«تعيش ليا»… الأغنية اللي اخترتها لحكايتنا. خليها تشتغل لما تحبي؛ مفيش صوت هيبدأ لوحده.</p><div class="audio-player"><audio id="story-audio" preload="none" src="./song.mp3"></audio><button id="audio-toggle" class="audio-toggle" type="button" aria-label="تشغيل الأغنية">▶</button><div class="audio-details"><div class="audio-title"><strong>تعيش ليا</strong><span>أغنيتنا</span></div><input type="range" id="audio-progress" min="0" max="100" value="0" aria-label="تقدم الأغنية"><div class="audio-time"><span id="audio-current">0:00</span><span id="audio-duration">--:--</span></div></div><span class="audio-note">♫</span></div></div>
+        <div class="music-visual reveal"><div class="record-halo"></div><div class="record-disc" id="record-disc"><div class="record-label"><img src="./assets/images/song-cover.webp" alt="غلاف أغنية تعيش ليا"><span>تعيش ليا</span><small>ياسمين علي</small></div></div><div class="music-spark spark-one">✦</div><div class="music-spark spark-two">✧</div></div>
+        <div class="music-copy reveal"><span class="eyebrow">OUR SONG, WHENEVER YOU LIKE</span><h2>أغنية واحدة…<br><em>ومعنى كبير</em></h2><p>«تعيش ليا»… الأغنية اللي اخترتها لحكايتنا. خليها تشتغل لما تحبي؛ مفيش صوت هيبدأ لوحده.</p><div class="audio-player"><audio id="story-audio" preload="none" src="./song.mp3"></audio><button id="audio-toggle" class="audio-toggle" type="button" aria-label="تشغيل الأغنية">▶</button><div class="audio-details"><div class="audio-title"><strong>تعيش ليا</strong><span>أغنيتنا</span></div><input type="range" id="audio-progress" min="0" max="100" value="0" aria-label="تقدم الأغنية"><div class="audio-time"><span id="audio-current">0:00</span><span id="audio-duration">--:--</span></div></div><span class="audio-note">♫</span></div><div class="lyrics-card" aria-live="polite"><span class="lyrics-kicker">كلمات الأغنية</span><p id="lyric-current">في ليلة دعيت وقولت يارب عوضني بحد امين</p><small id="lyric-next">الكلمات هتتحرك مع الأغنية</small><div class="lyric-progress"><span id="lyric-progress-fill"></span></div></div></div>
       </section>
 
       <section class="section dates-section" id="dates">
@@ -214,17 +210,17 @@
       </section>
 
       <section class="section capsule-section" id="capsule">
-        <div class="capsule-art reveal"><div class="capsule-orbit orbit-a"></div><div class="capsule-orbit orbit-b"></div><div class="capsule-object"><span>✉</span><i>2027</i></div><div class="capsule-stars">✦　✧　✦</div></div>
-        <div class="capsule-copy reveal"><span class="eyebrow">A LETTER FROM THE FUTURE</span><h2>كبسولة زمنية<br><em>مقفولة لسنة كاملة</em></h2><p>رسالة اتكتبت في أول أيام الحكاية، ومش هتتفتح غير يوم 26 ديسمبر 2027. خلي السنة تعدّي، وتعالي نشوف إيه اللي اتغير وإيه اللي فضل حلو.</p><div class="capsule-lock" id="capsule-lock"><span>🔒</span><div><strong>الرسالة لسه مقفولة</strong><small id="capsule-count">بتتحسب الأيام لحد 26 ديسمبر 2027</small></div></div><div class="capsule-message" id="capsule-message" hidden></div></div>
+        <div class="capsule-art reveal"><div class="capsule-orbit orbit-a"></div><div class="capsule-orbit orbit-b"></div><div class="capsule-object"><span>✉</span><i>26 · 12 · 2027</i></div><div class="capsule-stars">✦　✧　✦</div></div>
+        <div class="capsule-copy reveal"><span class="eyebrow">A LETTER FROM THE FUTURE</span><h2>كبسولة زمنية<br><em>مقفولة لسنة كاملة</em></h2><p>جواها رسالة من عبدالله لسلمى في المستقبل اتكتبت يوم 1 يناير 2027 ومقفولة لحد 26 ديسمبر 2027 على توقيت القاهرة. يومها هتظهر هنا وتقدري تقريها.</p><div class="capsule-lock" id="capsule-lock"><span class="capsule-lock-icon">⌑</span><div><strong>موعد فتح الرسالة</strong><small id="capsule-count">بتتحسب الأيام لحد 26 ديسمبر 2027</small></div></div><div class="capsule-message" id="capsule-message" hidden></div></div>
       </section>
 
       <section class="promise-section" id="promise">
         <div class="promise-stars" aria-hidden="true">✦　　✧　　　　✦　　　♡</div>
-        <div class="promise-inner reveal"><span class="eyebrow">A PROMISE, NOT A PERFECT STORY</span><h2>وعد صغير…<br><em>من قلب عبدالله</em></h2><p id="promise-text"></p><button id="promise-button" class="promise-button" type="button"><span class="promise-progress"></span><span class="promise-button-text">دوسي ضغطة مطولة عشان تختمي الوعد</span><b>♡</b></button><div id="promise-confirmation" class="promise-confirmation" hidden>اتختم الوعد ❤️<small>والأيام هي اللي هتثبت الكلام.</small></div></div>
+        <div class="promise-inner reveal"><span class="eyebrow">A PROMISE, NOT A PERFECT STORY</span><h2>وعد صغير…<br><em>من قلب عبدالله</em></h2><p id="promise-text"></p><button id="promise-button" class="promise-button" type="button"><span class="promise-progress"></span><span class="promise-button-text">اضغطي باستمرار لحد ما يكتمل الختم</span><b>♡</b></button><div id="promise-confirmation" class="promise-confirmation" hidden>اتختم الوعد ❤️<small>والأيام هي اللي هتثبت الكلام.</small></div></div>
       </section>
 
       <section class="birthday-note-section" id="birthday-note">
-        <div class="birthday-note-card reveal"><div class="birthday-cake">✧<span>♡</span>✧</div><span class="eyebrow">ONE MORE LITTLE THING</span><h2>وعلى فكرة…<br><em>النهارده عيد ميلادي</em></h2><p id="final-note"></p><label for="birthday-wish">اكتبيلي أمنية للسنة الجديدة</label><textarea id="birthday-wish" rows="3" placeholder="نفسي السنة دي…"></textarea><div class="wish-actions"><button id="save-wish" class="button button-primary" type="button">احفظي الأمنية <span>♡</span></button><button id="copy-wish" class="button button-quiet" type="button">انسخيها <span>↗</span></button></div><small id="wish-status" aria-live="polite">الأمنية بتتحفظ على نفس الجهاز، وتقدري تنسخيها وتبعتيها.</small></div>
+        <div class="birthday-note-card reveal"><div class="birthday-cake">✧<span>♡</span>✧</div><span class="eyebrow">ONE MORE LITTLE THING</span><h2>وعلى فكرة…<br><em>النهارده عيد ميلادي</em></h2><p id="final-note"></p><label for="birthday-wish">اكتبيلي أمنية للسنة الجديدة</label><textarea id="birthday-wish" rows="3" placeholder="نفسي السنة دي…"></textarea><div class="wish-actions"><button id="save-wish" class="button button-primary" type="button">احفظي الأمنية <span>♡</span></button><button id="copy-wish" class="button button-quiet" type="button">انسخيها <span>↗</span></button></div><small id="wish-status" aria-live="polite">الأمنية بتتحفظ على نفس الموبايل والمتصفح. تقدري تبعتيها لعبدالله على واتساب.</small><button id="send-wish" class="button button-whatsapp" type="button">ابعتي الأمنية لعبدالله على واتساب <span>↗</span></button></div>
       </section>
 
       <section class="share-card reveal" aria-label="مشاركة الرابط">
@@ -234,7 +230,7 @@
 
       <footer class="site-footer"><div class="footer-monogram">S <span>♡</span> A</div><p>مش لازم نكون وصلنا لكل حاجة… كفاية إننا بدأنا.</p><strong>من عبدالله لسلومتي — 2027</strong><span class="footer-small">MADE WITH CARE, NOT WITH PERFECT TIMING.</span></footer>
     </main>
-    <button class="floating-music" id="floating-music" type="button" aria-label="تشغيل الأغنية">♫</button>
+    <button class="floating-music" id="floating-music" type="button" aria-label="تشغيل أغنية تعيش ليا"><span class="floating-music-icon" id="floating-music-icon">♫</span><span class="floating-music-meta"><strong>تعيش ليا</strong><small>ياسمين علي</small></span></button>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 </body>
