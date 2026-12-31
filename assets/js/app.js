@@ -1,0 +1,683 @@
+(() => {
+  'use strict';
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const testMode = new URLSearchParams(location.search).get('test') === '1';
+  const unlockAt = Date.parse('2027-01-01T00:00:00+02:00');
+  const startAt = Date.parse('2026-12-26T00:00:00+02:00');
+  const capsuleAt = Date.parse('2027-12-26T00:00:00+02:00');
+  let story = null;
+  let countdownTimer = null;
+  let toastTimer = null;
+  let previousReason = -1;
+  let pinValue = '';
+  let scratchContext = null;
+  let scratchDone = false;
+  let promiseTimer = null;
+
+  const toEnglishDigits = value => String(value).replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
+  const normaliseSecret = value => toEnglishDigits(value).trim().replace(/\s/g, '');
+  const base64Bytes = value => Uint8Array.from(atob(value), character => character.charCodeAt(0));
+
+  function cairoParts(date = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    }).formatToParts(date);
+    return Object.fromEntries(parts.map(part => [part.type, part.value]));
+  }
+
+  function cairoDateToUtc(year, month, day, hour = 0, minute = 0, second = 0) {
+    const target = Date.UTC(year, month - 1, day, hour, minute, second);
+    let guess = target - (2 * 60 * 60 * 1000);
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const parts = cairoParts(new Date(guess));
+      const represented = Date.UTC(
+        Number(parts.year), Number(parts.month) - 1, Number(parts.day),
+        Number(parts.hour), Number(parts.minute), Number(parts.second)
+      );
+      guess += target - represented;
+    }
+    return guess;
+  }
+
+  function nextAnnualDate(month, day) {
+    const current = cairoParts();
+    const year = Number(current.year);
+    const isToday = Number(current.month) === month && Number(current.day) === day;
+    if (isToday) return { today: true, timestamp: Date.now() };
+    let timestamp = cairoDateToUtc(year, month, day);
+    if (timestamp <= Date.now()) timestamp = cairoDateToUtc(year + 1, month, day);
+    return { today: false, timestamp };
+  }
+
+  function pad(value) { return String(value).padStart(2, '0'); }
+  function splitTime(milliseconds) {
+    const total = Math.max(0, Math.floor(milliseconds / 1000));
+    return {
+      days: Math.floor(total / 86400),
+      hours: Math.floor((total % 86400) / 3600),
+      minutes: Math.floor((total % 3600) / 60),
+      seconds: total % 60
+    };
+  }
+  function compactCountdown(milliseconds) {
+    const parts = splitTime(milliseconds);
+    if (parts.days > 0) return `${parts.days} يوم · ${pad(parts.hours)}:${pad(parts.minutes)}:${pad(parts.seconds)}`;
+    return `${pad(parts.hours)}:${pad(parts.minutes)}:${pad(parts.seconds)}`;
+  }
+  function birthdayCountdown(element, month, day) {
+    const target = nextAnnualDate(month, day);
+    element.textContent = target.today ? 'النهارده ❤️' : compactCountdown(target.timestamp - Date.now());
+  }
+
+  function showToast(message) {
+    const toast = $('#toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+  }
+
+  function celebrate(particleCount = 100) {
+    if (reducedMotion || typeof window.confetti !== 'function') return;
+    const common = {
+      particleCount: particleCount,
+      spread: 72,
+      startVelocity: 34,
+      gravity: 0.95,
+      ticks: 190,
+      scalar: 0.88,
+      zIndex: 80,
+      colors: ['#f4d7a7', '#e88ba6', '#fff1dc', '#c58a9d', '#d5b6dc']
+    };
+    window.confetti({ ...common, origin: { x: 0.5, y: 0.52 } });
+    setTimeout(() => window.confetti({ ...common, particleCount: Math.round(particleCount * 0.4), spread: 112, startVelocity: 22, origin: { x: 0.5, y: 0.38 } }), 170);
+  }
+
+  async function decryptStory(password, keyName) {
+    const response = await fetch('./assets/data/story.locked.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error('تعذر تحميل الرسالة المقفولة. جرّبي تحديث الصفحة.');
+    const locked = await response.json();
+    const source = locked.keys[keyName];
+    if (!source) throw new Error('المفتاح غير متاح.');
+    const rawKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(normaliseSecret(password)), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: base64Bytes(locked.salt), iterations: locked.iterations, hash: 'SHA-256' },
+      rawKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+    const plain = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: base64Bytes(source.iv), additionalData: new TextEncoder().encode(locked.aad) },
+      key,
+      base64Bytes(source.ciphertext)
+    );
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  function setPinDots() {
+    $$('#pin-dots span').forEach((dot, index) => dot.classList.toggle('filled', index < pinValue.length));
+  }
+
+  function clearPin() {
+    pinValue = '';
+    setPinDots();
+  }
+
+  async function attemptUnlock(password, keyName) {
+    const error = $('#passcode-error');
+    const keypad = $('#keypad');
+    const wordInput = $('#passphrase');
+    const unlockButton = $('#unlock-word');
+    error.textContent = '';
+    keypad?.classList.add('is-busy');
+    if (unlockButton) unlockButton.disabled = true;
+    try {
+      story = await decryptStory(password, keyName);
+      document.body.classList.add('is-opening');
+      if (window.gsap && !reducedMotion) {
+        await window.gsap.to('.passcode-card', { autoAlpha: 0, y: -16, scale: .98, duration: .35, ease: 'power2.in' });
+      }
+      const opening = $('#opening');
+      opening.hidden = true;
+      $('#midnight-screen').hidden = false;
+      if (!testMode && Date.now() < unlockAt) startMidnightCountdown();
+      else revealExperience();
+    } catch (cause) {
+      error.textContent = cause instanceof Error && cause.message.includes('تحميل') ? cause.message : 'مش دي الكلمة… جرّبي تاني يا سلومة ♥';
+      const card = $('.passcode-card');
+      if (window.gsap && !reducedMotion && card) window.gsap.fromTo(card, { x: -7 }, { x: 0, duration: .42, ease: 'elastic.out(1, .3)', clearProps: 'x' });
+      clearPin();
+      if (wordInput) wordInput.value = '';
+    } finally {
+      keypad?.classList.remove('is-busy');
+      if (unlockButton) unlockButton.disabled = false;
+    }
+  }
+
+  function startMidnightCountdown() {
+    const counter = $('#midnight-count');
+    const tick = () => {
+      const remaining = unlockAt - Date.now();
+      if (remaining <= 0) {
+        clearInterval(countdownTimer);
+        revealExperience();
+        return;
+      }
+      const parts = splitTime(remaining);
+      counter.textContent = `${pad(parts.hours + parts.days * 24)}:${pad(parts.minutes)}:${pad(parts.seconds)}`;
+    };
+    tick();
+    countdownTimer = setInterval(tick, 250);
+    if (window.gsap && !reducedMotion) {
+      window.gsap.fromTo('.midnight-content > *', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: .8, stagger: .1, ease: 'power3.out' });
+    }
+  }
+
+  function revealExperience() {
+    clearInterval(countdownTimer);
+    $('#midnight-screen').hidden = true;
+    const experience = $('#experience');
+    experience.hidden = false;
+    document.body.classList.remove('is-locked', 'is-opening');
+    renderStory();
+    initMainInteractions();
+    initAnimations();
+    celebrate(125);
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderTimeline() {
+    const holder = $('#timeline-list');
+    holder.replaceChildren();
+    story.timeline.forEach((item, index) => {
+      const card = el('article', 'timeline-item reveal');
+      const date = el('div', 'timeline-date', item.date);
+      const dot = el('span', 'timeline-dot');
+      const copy = el('div', 'timeline-copy');
+      copy.append(el('h3', '', item.title), el('p', '', item.text));
+      card.append(date, dot, copy);
+      holder.append(card);
+    });
+  }
+
+  function renderLetter() {
+    $('#letter-title').textContent = story.letterTitle;
+    const body = $('#letter-body');
+    body.replaceChildren(el('p', 'shown', story.letterIntro));
+    story.letterParagraphs.forEach(paragraph => body.append(el('p', '', paragraph)));
+    const showButton = $('#show-letter');
+    showButton.addEventListener('click', () => {
+      const expanded = body.classList.toggle('is-expanded');
+      showButton.innerHTML = expanded ? 'اقفلي الرسالة <span>↑</span>' : 'اقري الرسالة كاملة <span>←</span>';
+      if (expanded && window.gsap && !reducedMotion) {
+        window.gsap.fromTo($$('p', body), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .55, stagger: .07, ease: 'power2.out' });
+      }
+    }, { once: false });
+  }
+
+  function renderMonths() {
+    const holder = $('#months-grid');
+    holder.replaceChildren();
+    story.months.forEach((month, index) => {
+      const card = el('button', 'month-card reveal');
+      card.type = 'button';
+      card.setAttribute('aria-label', `${month.name}: ${month.promise}`);
+      card.append(el('span', 'month-number', `PAGE ${String(index + 1).padStart(2, '0')}`));
+      card.append(el('span', 'month-symbol', '✧'));
+      card.append(el('h4', '', month.name));
+      card.append(el('p', '', month.promise));
+      card.addEventListener('click', () => showToast(`صفحة ${month.name} لسه مستنية ذكرى حقيقية ♥`));
+      holder.append(card);
+    });
+  }
+
+  function renderVouchers() {
+    const holder = $('#voucher-row');
+    holder.replaceChildren();
+    story.vouchers.forEach((voucher, index) => {
+      const card = el('article', 'voucher-card reveal');
+      card.append(el('span', 'voucher-icon', index === 0 ? '☕' : '✦'));
+      const copy = el('div');
+      copy.append(el('h4', '', voucher.title), el('p', '', voucher.subtitle));
+      const button = el('button', '', 'احفظي الكوبون');
+      button.type = 'button';
+      button.addEventListener('click', async () => {
+        const text = `${voucher.title} — ${voucher.description}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('الكوبون اتنسخ… متنسيش تفكّريني بيه ♥');
+        } catch {
+          showToast('الكوبون بتاعك محفوظ هنا في الموقع ♥');
+        }
+      });
+      card.append(copy, button);
+      holder.append(card);
+    });
+  }
+
+  function renderQuestions() {
+    const holder = $('#question-list');
+    if (!holder) return;
+    holder.replaceChildren();
+    story.questions.forEach((item, index) => {
+      const card = el('article', 'question-card');
+      card.append(el('span', 'question-index', `QUESTION 0${index + 1}`), el('h3', '', item.question));
+      const options = el('div', 'question-options');
+      item.options.forEach(option => {
+        const button = el('button', '', option);
+        button.type = 'button';
+        button.addEventListener('click', () => {
+          $$('.question-options button', card).forEach(choice => choice.classList.toggle('selected', choice === button));
+          try { localStorage.setItem(`mygirl-question-${index}`, option); } catch { /* storage may be unavailable */ }
+          showToast('إجابة حلوة… نخليها ذكرى ♥');
+        });
+        options.append(button);
+      });
+      card.append(options);
+      holder.append(card);
+    });
+  }
+
+  function renderStory() {
+    if (!story) return;
+    $('#hero-subtitle').textContent = story.subheadline;
+    renderTimeline();
+    renderLetter();
+    renderMonths();
+    renderVouchers();
+    renderQuestions();
+    $('#promise-text').textContent = story.promiseText;
+    $('#final-note').textContent = story.finalNote;
+    renderCapsule();
+  }
+
+  function updateElapsed() {
+    const parts = splitTime(Date.now() - startAt);
+    $('#elapsed-days').textContent = String(parts.days).padStart(3, '0');
+    $('#elapsed-hours').textContent = pad(parts.hours);
+    $('#elapsed-minutes').textContent = pad(parts.minutes);
+    $('#elapsed-seconds').textContent = pad(parts.seconds);
+  }
+
+  function renderCapsule() {
+    const lock = $('#capsule-lock');
+    const message = $('#capsule-message');
+    if (Date.now() >= capsuleAt) {
+      lock.hidden = true;
+      message.hidden = false;
+      message.textContent = story.capsule.text;
+    } else {
+      lock.hidden = false;
+      message.hidden = true;
+      $('#capsule-count').textContent = `باقي ${compactCountdown(capsuleAt - Date.now())} على 26 ديسمبر 2027`;
+    }
+  }
+
+  function updateDateCounters() {
+    birthdayCountdown($('#salma-birthday'), 5, 26);
+    birthdayCountdown($('#abdullah-birthday'), 1, 1);
+    birthdayCountdown($('#anniversary'), 12, 26);
+  }
+
+  function initMainInteractions() {
+    updateElapsed();
+    updateDateCounters();
+    setInterval(() => {
+      updateElapsed();
+      updateDateCounters();
+      renderCapsule();
+    }, 1000);
+
+    $('#draw-reason').addEventListener('click', () => {
+      let index = Math.floor(Math.random() * story.reasons.length);
+      if (story.reasons.length > 1 && index === previousReason) index = (index + 1) % story.reasons.length;
+      previousReason = index;
+      const slip = $('#reason-slip');
+      slip.textContent = story.reasons[index];
+      if (window.gsap && !reducedMotion) window.gsap.fromTo(slip, { autoAlpha: 0, y: 8, rotate: -1 }, { autoAlpha: 1, y: 0, rotate: 0, duration: .45, ease: 'back.out(1.5)' });
+      if (navigator.vibrate) navigator.vibrate(18);
+    });
+
+    initScratchCard();
+    initAudio();
+    initPromise();
+    initWish();
+    initMobileNavigation();
+  }
+
+  function initScratchCard() {
+    const canvas = $('#scratch-canvas');
+    const area = $('#scratch-area');
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    scratchContext = context;
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    const bounds = area.getBoundingClientRect();
+    canvas.width = Math.round(bounds.width * ratio);
+    canvas.height = Math.round(bounds.height * ratio);
+    context.scale(ratio, ratio);
+    const width = bounds.width;
+    const height = bounds.height;
+    const gradient = context.createLinearGradient(0, 0, width, height);
+    gradient.addColorStop(0, '#d7c2ad');
+    gradient.addColorStop(.48, '#a88c91');
+    gradient.addColorStop(1, '#7d657d');
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, width, height);
+    context.strokeStyle = 'rgba(255,239,218,.5)';
+    context.lineWidth = 1;
+    context.strokeRect(9, 9, width - 18, height - 18);
+    context.fillStyle = '#fff0dc';
+    context.textAlign = 'center';
+    context.font = '600 11px Alexandria, sans-serif';
+    context.fillText('اخدشي هنا', width / 2, height / 2 - 3);
+    context.font = '18px Georgia, serif';
+    context.fillText('✦   ♡   ✦', width / 2, height / 2 + 30);
+    let drawing = false;
+    let strokes = 0;
+    const erase = event => {
+      if (!drawing || scratchDone) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      context.globalCompositeOperation = 'destination-out';
+      context.beginPath();
+      context.arc(x, y, 21, 0, Math.PI * 2);
+      context.fill();
+      strokes += 1;
+      if (strokes % 9 === 0) checkScratchProgress();
+    };
+    const checkScratchProgress = () => {
+      if (scratchDone) return;
+      const image = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      let transparent = 0;
+      let samples = 0;
+      for (let index = 3; index < image.length; index += 36) {
+        samples += 1;
+        if (image[index] < 80) transparent += 1;
+      }
+      if (transparent / samples > .43) revealScratch();
+    };
+    canvas.addEventListener('pointerdown', event => {
+      if (scratchDone) return;
+      drawing = true;
+      canvas.setPointerCapture?.(event.pointerId);
+      erase(event);
+      event.preventDefault();
+    });
+    canvas.addEventListener('pointermove', erase);
+    const stop = () => { drawing = false; checkScratchProgress(); };
+    canvas.addEventListener('pointerup', stop);
+    canvas.addEventListener('pointercancel', stop);
+    canvas.addEventListener('lostpointercapture', stop);
+    window.addEventListener('resize', () => {
+      if (!scratchDone && area.isConnected) {
+        // Rebuild the scratch surface at its new responsive size.
+        initScratchCard();
+      }
+    }, { once: true });
+  }
+
+  function revealScratch() {
+    if (scratchDone) return;
+    scratchDone = true;
+    const canvas = $('#scratch-canvas');
+    canvas.style.transition = 'opacity .55s ease, transform .55s ease';
+    canvas.style.opacity = '0';
+    canvas.style.transform = 'scale(1.04)';
+    $('#scratch-hint').hidden = true;
+    $('#scratch-status').textContent = 'اتكشفت المفاجأة… أول سحلب علينا ☕';
+    celebrate(75);
+    showToast('أول سحلب + شاورما… الوعد وعد ♥');
+  }
+
+  function initAudio() {
+    const audio = $('#story-audio');
+    const toggle = $('#audio-toggle');
+    const floating = $('#floating-music');
+    const progress = $('#audio-progress');
+    const current = $('#audio-current');
+    const duration = $('#audio-duration');
+    const disc = $('#record-disc');
+    const format = seconds => {
+      if (!Number.isFinite(seconds)) return '0:00';
+      const safe = Math.max(0, Math.floor(seconds));
+      return `${Math.floor(safe / 60)}:${pad(safe % 60)}`;
+    };
+    const updatePlayState = () => {
+      const playing = !audio.paused;
+      toggle.textContent = playing ? 'Ⅱ' : '▶';
+      toggle.setAttribute('aria-label', playing ? 'إيقاف الأغنية' : 'تشغيل الأغنية');
+      floating.classList.toggle('is-playing', playing);
+      floating.textContent = playing ? 'Ⅱ' : '♫';
+      disc.classList.toggle('is-playing', playing);
+    };
+    const play = async () => {
+      if (!audio.paused) { audio.pause(); return; }
+      try { await audio.play(); }
+      catch { showToast('مش قادرين نشغل الأغنية دلوقتي. جرّبي تاني.'); }
+    };
+    toggle.addEventListener('click', play);
+    floating.addEventListener('click', play);
+    audio.addEventListener('play', updatePlayState);
+    audio.addEventListener('pause', updatePlayState);
+    audio.addEventListener('loadedmetadata', () => { duration.textContent = format(audio.duration); });
+    audio.addEventListener('timeupdate', () => {
+      current.textContent = format(audio.currentTime);
+      if (Number.isFinite(audio.duration) && audio.duration > 0) progress.value = String((audio.currentTime / audio.duration) * 100);
+    });
+    progress.addEventListener('input', () => {
+      if (Number.isFinite(audio.duration)) audio.currentTime = (Number(progress.value) / 100) * audio.duration;
+    });
+    audio.addEventListener('ended', () => { progress.value = '0'; updatePlayState(); });
+  }
+
+  function initPromise() {
+    const button = $('#promise-button');
+    const confirmation = $('#promise-confirmation');
+    const text = $('.promise-button-text', button);
+    const complete = () => {
+      if (button.dataset.complete === 'true') return;
+      button.dataset.complete = 'true';
+      button.classList.remove('is-holding');
+      button.disabled = true;
+      text.textContent = 'الوعد اتختم بينا';
+      confirmation.hidden = false;
+      celebrate(110);
+      showToast('اتختم الوعد… والباقي أفعال ♥');
+    };
+    const start = event => {
+      if (button.disabled) return;
+      event.preventDefault();
+      clearTimeout(promiseTimer);
+      button.classList.add('is-holding');
+      promiseTimer = setTimeout(complete, 2200);
+    };
+    const cancel = () => {
+      clearTimeout(promiseTimer);
+      if (button.dataset.complete !== 'true') button.classList.remove('is-holding');
+    };
+    button.addEventListener('pointerdown', start);
+    button.addEventListener('pointerup', cancel);
+    button.addEventListener('pointerleave', cancel);
+    button.addEventListener('pointercancel', cancel);
+    button.addEventListener('contextmenu', event => event.preventDefault());
+    button.addEventListener('keydown', event => {
+      if (event.key === ' ' || event.key === 'Enter') start(event);
+    });
+    button.addEventListener('keyup', cancel);
+  }
+
+  function initWish() {
+    const input = $('#birthday-wish');
+    const status = $('#wish-status');
+    try {
+      const saved = localStorage.getItem('mygirl-birthday-wish');
+      if (saved) input.value = saved;
+    } catch { /* private browsing may block storage */ }
+    $('#save-wish').addEventListener('click', () => {
+      const wish = input.value.trim();
+      if (!wish) { showToast('اكتبي أمنية صغيرة الأول ♥'); input.focus(); return; }
+      try { localStorage.setItem('mygirl-birthday-wish', wish); } catch { /* keep current value in the form */ }
+      status.textContent = 'أمنيتك اتحفظت على الجهاز ده. تقدري تنسخيها وتبعتيها لعبدالله.';
+      showToast('أمنيتك اتحفظت ♥');
+    });
+    $('#copy-wish').addEventListener('click', async () => {
+      const wish = input.value.trim();
+      if (!wish) { showToast('اكتبي أمنيتك الأول ♥'); input.focus(); return; }
+      try {
+        await navigator.clipboard.writeText(wish);
+        showToast('الأمنية اتنسخت… ابعتيها لتوتي ♥');
+      } catch {
+        input.select();
+        showToast('حددي النص وانسخيه من هنا.');
+      }
+    });
+  }
+
+  function initMobileNavigation() {
+    const toggle = $('#mobile-menu-toggle');
+    const menu = $('#mobile-nav');
+    toggle.addEventListener('click', () => {
+      menu.hidden = !menu.hidden;
+      toggle.textContent = menu.hidden ? '☰' : '×';
+    });
+    $$('a', menu).forEach(link => link.addEventListener('click', () => {
+      menu.hidden = true;
+      toggle.textContent = '☰';
+    }));
+  }
+
+  function initAnimations() {
+    if (!window.gsap || reducedMotion) {
+      $$('.reveal').forEach(node => node.classList.add('is-visible'));
+      return;
+    }
+    if (window.ScrollTrigger) window.gsap.registerPlugin(window.ScrollTrigger);
+    window.gsap.from('.site-header', { y: -24, autoAlpha: 0, duration: .8, ease: 'power3.out' });
+    window.gsap.from('.hero-content > *', { y: 25, autoAlpha: 0, duration: .85, stagger: .11, delay: .15, ease: 'power3.out' });
+    if (window.ScrollTrigger) {
+      window.gsap.set('.reveal', { autoAlpha: 0, y: 25 });
+      window.ScrollTrigger.batch('.reveal', {
+        start: 'top 88%', once: true,
+        onEnter: batch => window.gsap.to(batch, { autoAlpha: 1, y: 0, duration: .8, stagger: .1, ease: 'power3.out', clearProps: 'transform' })
+      });
+      window.ScrollTrigger.refresh();
+    }
+    window.gsap.to('.hero-moon', { scale: 1.12, opacity: .8, duration: 5, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    window.gsap.to('.hero-star', { y: -8, duration: 2.4, stagger: .4, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+  }
+
+  function initStars() {
+    const canvas = $('#stars');
+    const context = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    const count = Math.min(95, Math.max(42, Math.floor(window.innerWidth / 13)));
+    const stars = Array.from({ length: count }, () => ({
+      x: Math.random(), y: Math.random(), radius: Math.random() * 1.25 + .35,
+      phase: Math.random() * Math.PI * 2, speed: Math.random() * .35 + .08
+    }));
+    const resize = () => {
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      width = window.innerWidth; height = window.innerHeight;
+      canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    let frame = 0;
+    const draw = () => {
+      context.clearRect(0, 0, width, height);
+      stars.forEach(star => {
+        star.phase += .008 * star.speed;
+        const alpha = reducedMotion ? .38 : .2 + ((Math.sin(star.phase) + 1) / 2) * .52;
+        context.beginPath();
+        context.fillStyle = `rgba(255,226,190,${alpha})`;
+        context.arc(star.x * width, star.y * height, star.radius, 0, Math.PI * 2);
+        context.fill();
+      });
+      if (!reducedMotion) frame = requestAnimationFrame(draw);
+    };
+    draw();
+    if (reducedMotion) cancelAnimationFrame(frame);
+  }
+
+  function initOpening() {
+    const now = new Date();
+    const dateLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', weekday: 'long', day: '2-digit', month: 'long' }).format(now).toUpperCase();
+    $('#lock-date').textContent = dateLabel;
+    const updateClock = () => {
+      $('#lock-time').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+    };
+    updateClock();
+    setInterval(updateClock, 1000);
+    $('#show-envelope').addEventListener('click', () => {
+      $('#notification-card').hidden = true;
+      $('#envelope-scene').hidden = false;
+      if (window.gsap && !reducedMotion) window.gsap.fromTo('.envelope-scene > *', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .7, stagger: .12, ease: 'power3.out' });
+    });
+    $('#break-seal').addEventListener('click', () => {
+      const envelope = $('#envelope-wrap');
+      envelope.classList.add('is-open');
+      if (window.gsap && !reducedMotion) {
+        window.gsap.to('.wax-seal', { scale: 1.6, rotation: 18, autoAlpha: 0, duration: .45, ease: 'back.in(1.7)' });
+        window.gsap.to('.letter-peek', { y: -100, duration: .8, delay: .28, ease: 'power3.out' });
+      }
+      setTimeout(() => {
+        $('#envelope-scene').hidden = true;
+        $('#passcode-screen').hidden = false;
+        if (window.gsap && !reducedMotion) window.gsap.fromTo('.passcode-card', { autoAlpha: 0, y: 20, scale: .98 }, { autoAlpha: 1, y: 0, scale: 1, duration: .65, ease: 'power3.out' });
+      }, reducedMotion ? 20 : 720);
+    });
+    $('#keypad').addEventListener('click', event => {
+      const key = event.target.closest('[data-key]');
+      if (!key || pinValue.length >= 4) return;
+      pinValue += key.dataset.key;
+      setPinDots();
+      if (pinValue.length === 4) attemptUnlock(pinValue, 'pin');
+    });
+    $('#delete-key').addEventListener('click', () => { pinValue = pinValue.slice(0, -1); setPinDots(); });
+    $('#clear-key').addEventListener('click', clearPin);
+    document.addEventListener('keydown', event => {
+      if ($('#passcode-screen').hidden || !$('#word-entry').hidden) return;
+      if (/^[0-9]$/.test(event.key) && pinValue.length < 4) {
+        pinValue += event.key; setPinDots();
+        if (pinValue.length === 4) attemptUnlock(pinValue, 'pin');
+      } else if (event.key === 'Backspace') { pinValue = pinValue.slice(0, -1); setPinDots(); }
+    });
+    $('#switch-word').addEventListener('click', () => {
+      const entry = $('#word-entry');
+      entry.hidden = !entry.hidden;
+      $('#keypad').hidden = !entry.hidden;
+      $('#pin-dots').hidden = !entry.hidden;
+      $('#passphrase-switch').hidden = false;
+      $('#passphrase').focus();
+      $('#switch-word').textContent = entry.hidden ? 'اكتبي «ليلى» بدل الأرقام' : 'ارجعي للأرقام';
+      $('#passcode-error').textContent = '';
+    });
+    $('#unlock-word').addEventListener('click', () => {
+      const password = $('#passphrase').value;
+      if (!password.trim()) { $('#passcode-error').textContent = 'اكتبي الاسم الأول ♥'; return; }
+      attemptUnlock(password, 'word');
+    });
+    $('#passphrase').addEventListener('keydown', event => { if (event.key === 'Enter') $('#unlock-word').click(); });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initStars();
+    initOpening();
+  });
+})();

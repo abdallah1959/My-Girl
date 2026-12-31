@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1100" fill="none">
+<defs>
+ <linearGradient id="sky" x1="900" y1="0" x2="900" y2="1100" gradientUnits="userSpaceOnUse"><stop stop-color="#100d24"/><stop offset=".55" stop-color="#352044"/><stop offset="1" stop-color="#6b354e"/></linearGradient>
+ <radialGradient id="moonGlow"><stop stop-color="#f5d8af" stop-opacity=".54"/><stop offset=".45" stop-color="#e8a6ae" stop-opacity=".16"/><stop offset="1" stop-color="#e8a6ae" stop-opacity="0"/></radialGradient>
+ <linearGradient id="water" x1="900" y1="680" x2="900" y2="1100" gradientUnits="userSpaceOnUse"><stop stop-color="#8f526c" stop-opacity=".26"/><stop offset="1" stop-color="#171126" stop-opacity=".9"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0cb"/><stop offset=".48" stop-color="#e8bd83"/><stop offset="1" stop-color="#d9799f"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="13"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+ <pattern id="windows" width="30" height="42" patternUnits="userSpaceOnUse"><rect x="9" y="8" width="4" height="9" rx="1" fill="#f5c895" opacity=".65"/><rect x="21" y="8" width="3" height="9" rx="1" fill="#e88ca8" opacity=".45"/><rect x="9" y="27" width="4" height="8" rx="1" fill="#f4d8ae" opacity=".38"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h1800v1100H0z"/>
+<ellipse cx="1290" cy="420" rx="590" ry="440" fill="url(#moonGlow)"/>
+<circle cx="1345" cy="240" r="104" fill="#f7dfbd" opacity=".09" filter="url(#glow)"/>
+<circle cx="1345" cy="240" r="74" fill="#f2d9b5" opacity=".19"/>
+<circle cx="1375" cy="215" r="68" fill="#21172f" opacity=".82"/>
+<g fill="#f9e5ce">
+ <circle cx="90" cy="102" r="2" opacity=".7"/><circle cx="210" cy="220" r="1.5" opacity=".55"/><circle cx="346" cy="76" r="2" opacity=".64"/><circle cx="485" cy="182" r="1.5" opacity=".65"/><circle cx="625" cy="95" r="2" opacity=".55"/>
+ <circle cx="770" cy="235" r="1.6" opacity=".75"/><circle cx="925" cy="91" r="1.5" opacity=".62"/><circle cx="1090" cy="162" r="2" opacity=".72"/><circle cx="1194" cy="76" r="1.5" opacity=".5"/><circle cx="1510" cy="112" r="2" opacity=".65"/><circle cx="1665" cy="296" r="1.5" opacity=".7"/>
+ <circle cx="161" cy="390" r="1.5" opacity=".55"/><circle cx="416" cy="323" r="1.4" opacity=".65"/><circle cx="850" cy="365" r="1.6" opacity=".6"/><circle cx="1068" cy="326" r="1.5" opacity=".58"/><circle cx="1490" cy="380" r="1.7" opacity=".56"/>
+</g>
+<!-- distant firework bloom -->
+<g transform="translate(330 260)" stroke="url(#gold)" stroke-linecap="round" opacity=".58">
+ <circle r="7" fill="#ffe8c8" stroke="none" filter="url(#soft)"/>
+ <circle r="32" stroke-width="1" opacity=".55"/><circle r="94" stroke-width="1" stroke-dasharray="2 17" opacity=".7"/>
+ <path d="M0-210V-34M0 34V210M-210 0H-34M34 0H210M-148-148l99 99M49 49l99 99M148-148L49-49M-49 49l-99 99" stroke-width="2"/>
+ <path d="M0-210l-8 22m8-22 8 22M210 0l-22-8m22 8-22 8M0 210l-8-22m8 22 8-22M-210 0l22-8m-22 8 22 8" stroke-width="2"/>
+ <path d="M-104-181l8 24m-8-24-12 21M104-181l-8 24m8-24 12 21M181-104l-24 8m24-8-21-12M181 104l-24-8m24 8-21 12M104 181l-8-24m8 24 12-21M-104 181l8-24m-8 24-12-21M-181 104l24-8m-24 8 21 12M-181-104l24 8m-24-8-21-12" stroke-width="1.5" opacity=".7"/>
+</g>
+<g transform="translate(1560 300)" stroke="#dc8cae" stroke-linecap="round" opacity=".55">
+ <circle r="5" fill="#ffebdc" stroke="none"/><circle r="24" stroke-width="1" opacity=".6"/><circle r="82" stroke-width="1" stroke-dasharray="2 13"/>
+ <path d="M0-176V-27M0 27V176M-176 0H-27M27 0H176M-124-124l88 88M36 36l88 88M124-124L36-36M-36 36l-88 88" stroke-width="2"/>
+ <path d="M0-176l-7 18m7-18 7 18M176 0l-18-7m18 7-18 7M0 176l-7-18m7 18 7-18M-176 0l18-7m-18 7 18 7" stroke-width="2"/>
+</g>
+<g transform="translate(1030 405)" stroke="#edbc91" opacity=".4" stroke-linecap="round">
+ <circle r="4" fill="#fff0dc" stroke="none"/><circle r="58" stroke-dasharray="2 10"/><path d="M0-105V-12M0 12V105M-105 0H-12M12 0H105M-74-74l52 52M22 22l52 52M74-74L22-22M-22 22l-52 52" stroke-width="1.5"/>
+</g>
+<g fill="#f2c893" opacity=".66"><circle cx="505" cy="378" r="3"/><circle cx="682" cy="297" r="2"/><circle cx="1190" cy="485" r="3"/><circle cx="1430" cy="514" r="2"/><circle cx="1730" cy="510" r="2.5"/></g>
+<!-- low waterfront and skyline -->
+<path d="M0 685c170-28 286 13 440-4 190-21 322 15 496-4 193-21 317 13 478-6 158-19 253 13 386-2v431H0V685Z" fill="#181328" opacity=".98"/>
+<g fill="#21182e">
+ <path d="M0 608h48v150H0zm42-57h31v208H42zm53 31h56v177H95zm65-80h42v258h-42zm53 49h52v210h-52zm63-95h36v305h-36zm48 64h66v240h-66zm82-43h39v280h-39zm55 48h68v236h-68zm84-100h42v336h-42zm55 62h67v274h-67zm81-42h38v316h-38zm52 46h70v270h-70zm86-79h46v349h-46zm65 48h59v301h-59zm72-86h45v387h-45zm61 54h68v333h-68zm84-46h44v379h-44zm55 56h66v323h-66zm82-92h40v415h-40zm57 52h75v363h-75zm90-73h42v436h-42zm58 57h73v379h-73zm91-97h42v476h-42zm58 72h77v404h-77zm89-54h44v458h-44zm61 49h76v409h-76zm89-88h48v497h-48zm65 69h77v428h-77z"/>
+</g>
+<g fill="url(#windows)" opacity=".68">
+ <path d="M42 551h31v208H42zm118-49h42v258h-42zm116-95h36v305h-36zm48 64h66v240h-66zm137-43h39v280h-39zm139-38h42v336h-42zm136-42h38v316h-38zm138-79h46v349h-46zm126-32h45v387h-45zm145-38h44v379h-44zm112-36h40v415h-40zm147-43h42v436h-42zm107-25h48v476h-48z"/>
+</g>
+<!-- bridge lights -->
+<path d="M0 729c220-36 413 13 632-12 231-26 424 17 634-7 221-26 352 14 534-9" stroke="#c88891" stroke-opacity=".32" stroke-width="3"/>
+<g fill="#f2bd8e" opacity=".82"><circle cx="75" cy="716" r="4"/><circle cx="140" cy="707" r="3"/><circle cx="217" cy="703" r="4"/><circle cx="335" cy="707" r="3"/><circle cx="446" cy="711" r="4"/><circle cx="574" cy="709" r="3"/><circle cx="708" cy="708" r="4"/><circle cx="835" cy="707" r="3"/><circle cx="972" cy="708" r="4"/><circle cx="1106" cy="705" r="3"/><circle cx="1235" cy="704" r="4"/><circle cx="1372" cy="700" r="3"/><circle cx="1510" cy="704" r="4"/><circle cx="1650" cy="700" r="3"/><circle cx="1750" cy="698" r="4"/></g>
+<path d="M0 754c195-20 376 24 574 0 207-25 409 16 602-3 222-21 399 13 624-9v358H0V754Z" fill="url(#water)"/>
+<g stroke-linecap="round" opacity=".3"><path d="M30 792h200m-94 24h130m95-18h275m-166 37h191m103-18h255m-163 38h217m118-30h230m-174 43h221m-121-85h148m-81 116h260m-138-36h160m-112 62h220" stroke="#e79caa" stroke-width="2"/><path d="M110 900h280m-170 26h190m260-50h340m-210 30h240m65 43h285m-184 24h208m-94 23h198" stroke="#edc59a" stroke-width="1.5"/></g>
+<g fill="#f8cba0" opacity=".22" filter="url(#soft)"><circle cx="155" cy="748" r="14"/><circle cx="600" cy="762" r="11"/><circle cx="1040" cy="740" r="14"/><circle cx="1440" cy="754" r="12"/></g>
+<rect width="1800" height="1100" fill="url(#sky)" opacity=".08"/>
+</svg>
