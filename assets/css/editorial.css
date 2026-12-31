@@ -711,3 +711,47 @@ body{scrollbar-color:#b58a78 transparent}
   left:-10px!important;top:-10px!important;
   opacity:0!important;pointer-events:none!important;
 }
+
+
+/* Contrast correction: the base stylesheet left the whole experience on the dark canvas.
+   Keep the dark art direction for the hero/music/promise sections, but give the journal
+   and timeline their intended warm paper surface. */
+body:not(.is-locked) #experience{
+  background:var(--paper)!important;
+  color:var(--paper-ink)!important;
+}
+body:not(.is-locked) #story{
+  background:var(--paper)!important;
+  color:var(--paper-ink)!important;
+}
+body:not(.is-locked) #story .section-heading h2{
+  color:#302a30!important;
+  text-shadow:none!important;
+}
+body:not(.is-locked) #story .section-heading h2 em{
+  color:#71384b!important;
+}
+body:not(.is-locked) #story .section-heading>p{
+  color:#5f5156!important;
+}
+body:not(.is-locked) #story .timeline-date{
+  color:#71384b!important;
+  opacity:1!important;
+}
+body:not(.is-locked) #story .timeline-copy h3{
+  color:#382e34!important;
+  opacity:1!important;
+}
+body:not(.is-locked) #story .timeline-copy p{
+  color:#5e5257!important;
+  opacity:1!important;
+}
+body:not(.is-locked) #story .quote-panel p{
+  color:#3e2e36!important;
+}
+@media(max-width:680px){
+  body:not(.is-locked) #story .section-heading>p{font-size:14px!important;line-height:2!important}
+  body:not(.is-locked) #story .timeline-copy h3{font-size:17px!important}
+  body:not(.is-locked) #story .timeline-copy p{font-size:13px!important;line-height:2!important}
+  body:not(.is-locked) #story .timeline-date{font-size:10px!important}
+}
