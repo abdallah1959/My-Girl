@@ -644,3 +644,11 @@ body{scrollbar-color:#b58a78 transparent}
   flex-direction:row;
   unicode-bidi:isolate;
 }
+
+
+/* Clear, quiet feedback for the audio player's loading and playback state */
+.audio-status{
+  min-height:22px;margin:9px 3px 0;text-align:center;
+  color:#b99b86;font:500 10px/1.8 'IBM Plex Sans Arabic',sans-serif;
+}
+.audio-status:empty{display:none}
