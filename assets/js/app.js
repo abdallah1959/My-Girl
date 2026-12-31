@@ -11,9 +11,8 @@
   let story = null;
   let countdownTimer = null;
   let toastTimer = null;
-  let previousReason = -1;
   let reasonDeck = [];
-  let reasonDeckPosition = 0;\n  let reasonDeck = [];\n  let reasonDeckPosition = 0;
+  let reasonDeckPosition = 0;
   let pinValue = '';
   let scratchContext = null;
   let scratchDone = false;
