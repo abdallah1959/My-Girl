@@ -416,12 +416,20 @@
       if (navigator.vibrate) navigator.vibrate(18);
     });
 
-    initScratchCard();
-    initAudio();
-    initPromise();
-    initWish();
-    initShareLink();
-    initMobileNavigation();
+    const startFeature = (name, initialise) => {
+      try { initialise(); }
+      catch (error) {
+        console.error(`[My Girl] ${name} initialisation failed:`, error);
+        showToast(name === 'audio' ? 'مشغل الأغنية محتاج تحديث للصفحة. جرّبي تحديثها.' : 'في جزء صغير محتاج إعادة تحميل الصفحة.');
+      }
+    };
+    // Keep the music player independent from the scratch-card canvas and other features.
+    startFeature('audio', initAudio);
+    startFeature('scratch-card', initScratchCard);
+    startFeature('promise', initPromise);
+    startFeature('birthday-wish', initWish);
+    startFeature('sharing', initShareLink);
+    startFeature('mobile-navigation', initMobileNavigation);
   }
 
   function initScratchCard() {
@@ -522,6 +530,11 @@
     const lyricCurrent = $('#lyric-current');
     const lyricNext = $('#lyric-next');
     const lyricProgress = $('#lyric-progress-fill');
+    const status = $('#audio-status');
+    if (!audio || !toggle || !floating || !progress) {
+      console.error('[My Girl] Audio player markup is incomplete.');
+      return;
+    }
     let bannerTimer = null;
     let activeLyricIndex = -1;
     const format = seconds => {
@@ -529,6 +542,7 @@
       const safe = Math.max(0, Math.floor(seconds));
       return `${Math.floor(safe / 60)}:${pad(safe % 60)}`;
     };
+    const setStatus = message => { if (status) status.textContent = message; };
     const showTrackBanner = () => {
       floating.classList.add('show-banner');
       clearTimeout(bannerTimer);
@@ -556,9 +570,9 @@
         requestAnimationFrame(() => lyricCurrent.classList.add('lyric-enter'));
         if (lyricNext) lyricNext.textContent = lines[index + 1]?.text || 'آخر لحن في الأغنية';
       }
-      const start = lines[index].time;
-      const end = lines[index + 1]?.time ?? Math.max(audio.duration || 226, start + 1);
-      const percentage = Math.max(0, Math.min(100, ((time - start) / Math.max(1, end - start)) * 100));
+      const lyricStart = lines[index].time;
+      const lyricEnd = lines[index + 1]?.time ?? Math.max(audio.duration || 226, lyricStart + 1);
+      const percentage = Math.max(0, Math.min(100, ((time - lyricStart) / Math.max(1, lyricEnd - lyricStart)) * 100));
       if (lyricProgress) lyricProgress.style.width = percentage + '%';
     };
     const updatePlayState = () => {
@@ -567,26 +581,67 @@
       toggle.setAttribute('aria-label', playing ? 'إيقاف الأغنية' : 'تشغيل الأغنية');
       floating.classList.toggle('is-playing', playing);
       if (floatingIcon) floatingIcon.textContent = playing ? 'Ⅱ' : '♫';
-      disc.classList.toggle('is-playing', playing);
-      if (playing) showTrackBanner();
-      else {
+      disc?.classList.toggle('is-playing', playing);
+      if (playing) {
+        setStatus('الأغنية شغالة دلوقتي');
+        showTrackBanner();
+      } else {
         clearTimeout(bannerTimer);
         floating.classList.remove('show-banner');
+        setStatus('الأغنية متوقفة');
       }
     };
     const play = async () => {
-      if (!audio.paused) { audio.pause(); return; }
-      try { await audio.play(); }
-      catch { showToast('مش قادرين نشغل الأغنية دلوقتي. جرّبي تاني.'); }
+      if (!audio.paused) {
+        audio.pause();
+        return;
+      }
+      try {
+        if (audio.networkState === HTMLMediaElement.NETWORK_EMPTY) audio.load();
+        setStatus('بنحمّل الأغنية…');
+        await audio.play();
+      } catch (error) {
+        console.error('[My Girl] Audio playback failed:', error);
+        if (error?.name === 'NotAllowedError') {
+          setStatus('اضغطي تشغيل مرة تانية للسماح بالصوت');
+          showToast('المتصفح منع التشغيل. اضغطي زر التشغيل مرة تانية.');
+        } else if (error?.name === 'NotSupportedError') {
+          setStatus('صيغة الأغنية مش مدعومة على الجهاز');
+          showToast('الجهاز مش قادر يشغّل ملف الأغنية.');
+        } else {
+          setStatus('مش قادرين نوصل لملف الأغنية');
+          showToast('ملف الأغنية ما اتحمّلاش. راجعي الاتصال وجربي تاني.');
+        }
+      }
     };
     toggle.addEventListener('click', play);
     floating.addEventListener('click', play);
     audio.addEventListener('play', updatePlayState);
     audio.addEventListener('pause', updatePlayState);
-    audio.addEventListener('loadedmetadata', () => { duration.textContent = format(audio.duration); });
+    audio.addEventListener('loadedmetadata', () => {
+      if (duration) duration.textContent = format(audio.duration);
+      setStatus('الأغنية جاهزة للتشغيل');
+    });
+    audio.addEventListener('canplay', () => setStatus('الأغنية جاهزة للتشغيل'));
+    audio.addEventListener('waiting', () => setStatus('بنحمّل باقي الأغنية…'));
+    audio.addEventListener('stalled', () => setStatus('الاتصال بالأغنية اتأخر…'));
+    audio.addEventListener('error', () => {
+      const code = audio.error?.code;
+      const messages = {
+        1: 'تحميل الأغنية اتوقف',
+        2: 'مشكلة في الاتصال بملف الأغنية',
+        3: 'ملف الأغنية مش قادر يتقري',
+        4: 'ملف الأغنية مش متاح أو صيغته غير مدعومة'
+      };
+      const message = messages[code] || 'مش قادرين نوصل لملف الأغنية';
+      setStatus(message);
+      console.error('[My Girl] Audio element error:', { code, source: audio.currentSrc });
+    });
     audio.addEventListener('timeupdate', () => {
-      current.textContent = format(audio.currentTime);
-      if (Number.isFinite(audio.duration) && audio.duration > 0) progress.value = String((audio.currentTime / audio.duration) * 100);
+      if (current) current.textContent = format(audio.currentTime);
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        progress.value = String((audio.currentTime / audio.duration) * 100);
+      }
       updateLyrics(audio.currentTime);
     });
     progress.addEventListener('input', () => {
@@ -595,10 +650,17 @@
         updateLyrics(audio.currentTime);
       }
     });
-    audio.addEventListener('ended', () => { progress.value = '0'; updatePlayState(); updateLyrics(0); });
+    audio.addEventListener('ended', () => {
+      progress.value = '0';
+      updatePlayState();
+      updateLyrics(0);
+      setStatus('خلصت الأغنية… شغّليها تاني وقت ما تحبي');
+    });
     updateLyrics(0);
+    setStatus('اضغطي تشغيل لسماع تعيش ليا');
+    audio.preload = 'metadata';
+    audio.load();
   }
-
   function initPromise() {
     const button = $('#promise-button');
     const confirmation = $('#promise-confirmation');
