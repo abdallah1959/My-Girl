@@ -101,10 +101,56 @@ h1,h2{ text-shadow:0 0 20px rgba(255,210,125,.28),0 0 42px rgba(255,127,165,.16)
   button,input,a.b{max-width:90vw}
 }
 
-</style></head><body>
+</style>
+
+<link rel="stylesheet" href="./assets/css/experience.css?v=20261231-1">
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
+<script defer src="./assets/js/experience.js?v=20261231-1"></script>
+</head><body>
 <canvas id="cv"></canvas><audio id="au" src="song.mp3" loop preload="auto"></audio>
-<div id="gate"><div class="door">🚪</div><h1>بيتنا</h1><p>يا سلومة، الباب ده مبيفتحش غير بكلمة السر<br>(اسم بنتنا 👧)</p><input id="pw" placeholder="اكتبيها هنا"><button id="go">افتحي الباب</button><p id="err"></p></div>
-<div id="wait" hidden><section><h2>استني يا زفته 😂</h2><p>المفاجأة هتفتح أول ما السنة تبدأ</p><div id="count"></div><div class="cat">🐈</div></section></div>
+<div id="gate" class="gate-screen">
+  <header class="gate-topbar">
+    <div class="brand-lockup"><span class="brand-seal">♡</span><span><span class="brand-name">OUR LITTLE WORLD</span><span class="brand-sub">A PRIVATE LOVE STORY</span></span></div>
+    <span class="edition-pill">NEW YEAR · 2027</span>
+  </header>
+  <div class="gate-layout">
+    <section class="gate-copy">
+      <div class="gate-kicker">TO MY FAVORITE PERSON</div>
+      <h1 class="gate-title">سنة جديدة<br><em>وحب واحد</em></h1>
+      <p class="gate-description">كل سنة وإنتي أقرب لقلبي. عملتلك مكان صغير يشبه حكايتنا… فيه ضحكتنا، تفاصيلنا، وكل الكلام اللي نفسي يوصلك.</p>
+      <div class="gate-signature"><span class="signature-line"></span><span>من عبدالله… لسلومتي</span><span class="signature-heart">♥</span></div>
+    </section>
+    <div class="gate-card-wrap">
+      <div class="portal-card">
+        <div class="portal-icon">♡</div>
+        <div class="portal-eyebrow">YOUR LITTLE SURPRISE</div>
+        <h2 class="portal-title">الباب ده ليكي إنتي</h2>
+        <p class="portal-copy">مفتاحه كلمة صغيرة… إنتي أكتر واحدة عارفاها.</p>
+        <label class="password-label" for="pw">اسم بنتنا 👧</label>
+        <input id="pw" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اكتبي كلمة السر هنا" aria-label="كلمة السر">
+        <button id="go" type="button">افتحي الباب <span aria-hidden="true">↗</span></button>
+        <p id="err" role="status" aria-live="polite"></p>
+        <div class="card-footnote"><span>✦</span> A LITTLE WORLD MADE JUST FOR YOU <span>✦</span></div>
+      </div>
+    </div>
+  </div>
+  <footer class="gate-bottom"><span>26 DECEMBER 2026 · THE FIRST CHAPTER</span><span>MADE WITH LOVE ♡</span></footer>
+</div>
+<div id="wait" hidden class="wait-screen">
+  <header class="wait-top">
+    <div class="brand-lockup"><span class="brand-seal">♡</span><span><span class="brand-name">OUR LITTLE WORLD</span><span class="brand-sub">THE COUNTDOWN TO US</span></span></div>
+    <span class="edition-pill">MIDNIGHT EDITION</span>
+  </header>
+  <section class="wait-stage">
+    <div class="wait-orbit"><span>⌛</span></div>
+    <div class="wait-kicker">A NEW CHAPTER IS ABOUT TO BEGIN</div>
+    <h2>كل حاجة حلوة<br>بتبدأ في معادها</h2>
+    <p class="wait-copy">خليكي قريبة… أول ما السنة تبدأ، باب حكايتنا هيفتح على مفاجأة معمولة مخصوص ليكي.</p>
+    <div class="countdown-shell"><div><div class="count-label">TIME LEFT</div><div id="count">00:00:00</div></div></div>
+  </section>
+  <footer class="wait-bottom"><span>ONE HEART · A THOUSAND LITTLE MOMENTS</span><span class="cat">🐈</span></footer>
+</div>
 <main id="main" hidden></main>
 <button id="mu" hidden style="position:fixed;bottom:8px;left:8px;z-index:8;padding:6px 14px">🎵</button>
 <script>
@@ -121,10 +167,10 @@ const k=$('#pw').value.replace(/\s/g,'').replace(/ى/g,'ي').replace(/[أإآ]/g
 const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(k),'PBKDF2',false,['deriveKey']);
 const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(D.s),iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
 $('#main').innerHTML=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(D.i)},key,b64(D.d)));
-$('#gate').hidden=true;$('#mu').hidden=false;wait()}catch(e){au.pause();$('#err').textContent='لأ يا كتكوتة، فكري تاني 🙈'}};
+$('#gate').hidden=true;$('#mu').hidden=false;window.dispatchEvent(new Event('mygirl:authenticated'));wait()}catch(e){au.pause();$('#err').textContent='لأ يا كتكوتة، فكري تاني 🙈'}};
 $('#mu').onclick=()=>au.paused?au.play():au.pause();
 function wait(){const end=new Date('2027-01-01T00:00:00+02:00'),test=location.search.includes('test');
-(function t(){const s=Math.ceil((end-Date.now())/1000);if(s>0&&!test){$('#wait').hidden=false;$('#count').textContent=[s/3600,s/60%60,s%60].map(n=>String(n|0).padStart(2,'0')).join(':');setTimeout(t,500)}else{$('#wait').hidden=true;$('#main').hidden=false;scrollTo(0,0);party=700;init()}})()}
+(function t(){const s=Math.ceil((end-Date.now())/1000);if(s>0&&!test){$('#wait').hidden=false;$('#count').textContent=[s/3600,s/60%60,s%60].map(n=>String(n|0).padStart(2,'0')).join(':');setTimeout(t,500)}else{$('#wait').hidden=true;$('#main').hidden=false;scrollTo(0,0);party=700;init();window.dispatchEvent(new Event('mygirl:revealed'))}})()}
 function init(){
 document.querySelectorAll('.house button').forEach(b=>b.onclick=()=>{b.classList.add('on');const n=$('#note');n.textContent=b.dataset.n;n.className='';void n.offsetWidth;n.className='note'});
 $('#pour').onclick=()=>{$('.cup').classList.add('on');setTimeout(()=>$('#coupon').hidden=false,2500)};
