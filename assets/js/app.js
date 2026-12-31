@@ -114,11 +114,17 @@
       false,
       ['decrypt']
     );
-    const plain = await crypto.subtle.decrypt(
+    const decrypted = await crypto.subtle.decrypt(
       { name: 'AES-GCM', iv: base64Bytes(source.iv), additionalData: new TextEncoder().encode(locked.aad) },
       key,
       base64Bytes(source.ciphertext)
     );
+    let plain = decrypted;
+    if (locked.compression === 'gzip') {
+      if (typeof DecompressionStream === 'undefined') throw new Error('متصفحك محتاج تحديث بسيط عشان يفتح الرسالة');
+      const stream = new Blob([decrypted]).stream().pipeThrough(new DecompressionStream('gzip'));
+      plain = await new Response(stream).arrayBuffer();
+    }
     return JSON.parse(new TextDecoder().decode(plain));
   }
 
