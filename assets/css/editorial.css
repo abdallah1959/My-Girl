@@ -31,6 +31,7 @@ body:not(.is-locked) .site-header .brand-caption,body:not(.is-locked) .site-head
 body:not(.is-locked) .monogram{background:var(--wine);color:#fff8f0;border-radius:50%}
 body:not(.is-locked) .opening-edition,body:not(.is-locked) .brand-caption{color:var(--muted)}
 body:not(.is-locked) .hero-section{
+  direction:ltr;
   min-height:680px;min-height:min(780px,calc(100svh - 72px));
   padding:80px max(24px,calc((100vw - var(--max))/2));
   display:flex;align-items:center;overflow:hidden;
@@ -40,7 +41,7 @@ body:not(.is-locked) .hero-backdrop{opacity:.16}
 body:not(.is-locked) .hero-firework,body:not(.is-locked) .hero-moon,
 body:not(.is-locked) .hero-skyline,body:not(.is-locked) .hero-water{display:none!important}
 body:not(.is-locked) .hero-section:before{content:"";position:absolute;inset:18px;border:1px solid rgba(230,207,174,.20);pointer-events:none;z-index:1}
-body:not(.is-locked) .hero-content{width:min(55%,610px);z-index:3}
+body:not(.is-locked) .hero-content{width:min(55%,610px);z-index:3;direction:rtl;text-align:right}
 body:not(.is-locked) .hero-kicker{font:500 11px var(--latin);letter-spacing:.18em;color:#d8c2a3}
 body:not(.is-locked) .hero-content h1{font:700 clamp(3.2rem,7vw,6.2rem)/1.22 'Aref Ruqaa',var(--serif);color:#f8efe3;letter-spacing:0;text-shadow:none}
 body:not(.is-locked) .hero-content h1 em{color:#d9b88e;font-style:normal}
@@ -231,13 +232,13 @@ body:not(.is-locked) .toast{background:#352832;color:#f6eadb;border:1px solid #9
 .hero-caption-line{display:block;margin-top:17px;color:#bda992;font:600 10px var(--latin);letter-spacing:.16em}
 @media(max-width:900px){
   .hero-photo{right:30px;width:clamp(190px,27vw,260px);height:65%}
-  body:not(.is-locked) .hero-content{width:58%}
+  body:not(.is-locked) .hero-content{width:58%;direction:rtl;text-align:right}
   .photo-card:nth-child(n){grid-column:span 4;grid-row:span 5}
 }
 @media(max-width:680px){
   body:not(.is-locked) .hero-section{min-height:0;padding:65px 22px 55px;display:flex;flex-direction:column;align-items:stretch;gap:26px}
   body:not(.is-locked) .hero-section:before{inset:9px}
-  body:not(.is-locked) .hero-content{width:100%;max-width:540px}
+  body:not(.is-locked) .hero-content{width:100%;max-width:540px;direction:rtl;text-align:right}
   .hero-photo{position:relative;top:auto;right:auto;align-self:center;transform:rotate(1deg);width:min(72%,275px);height:370px;margin:3px auto 12px}
   .hero-side-note{display:none}
   body:not(.is-locked) .counter-band{grid-template-columns:1fr;gap:20px;padding:25px 22px}
