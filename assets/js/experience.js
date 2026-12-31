@@ -19,6 +19,16 @@
     const content = document.createElement('div');
     content.className = 'story-content';
     while (main.firstChild) content.appendChild(main.firstChild);
+    content.querySelectorAll('figure img').forEach((img, index) => {
+      if (!img.getAttribute('src')?.trim()) {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'memory-art memory-art-' + ((index % 5) + 1);
+        placeholder.setAttribute('role', 'img');
+        placeholder.setAttribute('aria-label', 'مساحة لصورة من ذكرياتنا');
+        placeholder.innerHTML = '<span class="memory-art-symbol">♡</span><span class="memory-art-caption">A MEMORY TO KEEP</span>';
+        img.replaceWith(placeholder);
+      }
+    });
 
     const topbar = document.createElement('header');
     topbar.className = 'story-topbar';
