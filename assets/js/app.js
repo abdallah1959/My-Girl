@@ -131,11 +131,10 @@
     setPinDots();
   }
 
-  async function attemptUnlock(password, keyName) {
+  async function attemptUnlock(password, keyName = 'pin') {
     const error = $('#passcode-error');
     const keypad = $('#keypad');
-    const wordInput = $('#passphrase');
-    const unlockButton = $('#unlock-word');
+    const unlockButton = $('#unlock-pin');
     error.textContent = '';
     keypad?.classList.add('is-busy');
     if (unlockButton) unlockButton.disabled = true;
@@ -143,19 +142,17 @@
       story = await decryptStory(password, keyName);
       document.body.classList.add('is-opening');
       if (window.gsap && !reducedMotion) {
-        await window.gsap.to('.passcode-card', { autoAlpha: 0, y: -16, scale: .98, duration: .35, ease: 'power2.in' });
+        await window.gsap.to('.passcode-card', { autoAlpha: 0, y: -16, scale: .98, duration: .42, ease: 'power2.in' });
       }
-      const opening = $('#opening');
-      opening.hidden = true;
+      $('#opening').hidden = true;
       $('#midnight-screen').hidden = false;
       if (!testMode && Date.now() < unlockAt) startMidnightCountdown();
       else revealExperience();
     } catch (cause) {
-      error.textContent = cause instanceof Error && cause.message.includes('تحميل') ? cause.message : 'مش دي الكلمة… جرّبي تاني يا سلومة ♥';
+      error.textContent = cause instanceof Error && cause.message.includes('تحميل') ? cause.message : 'الرقم مش صح يا سلومة، جربي تاني';
       const card = $('.passcode-card');
       if (window.gsap && !reducedMotion && card) window.gsap.fromTo(card, { x: -7 }, { x: 0, duration: .42, ease: 'elastic.out(1, .3)', clearProps: 'x' });
       clearPin();
-      if (wordInput) wordInput.value = '';
     } finally {
       keypad?.classList.remove('is-busy');
       if (unlockButton) unlockButton.disabled = false;
@@ -801,28 +798,17 @@
     $('#delete-key').addEventListener('click', () => { pinValue = pinValue.slice(0, -1); setPinDots(); });
     $('#clear-key').addEventListener('click', clearPin);
     document.addEventListener('keydown', event => {
-      if ($('#passcode-screen').hidden || !$('#word-entry').hidden) return;
-      if (/^[0-9]$/.test(event.key) && pinValue.length < 4) {
-        pinValue += event.key; setPinDots();
+      if ($('#passcode-screen').hidden || event.target.matches('input, textarea')) return;
+      const key = toEnglishDigits(event.key);
+      if (/^[0-9]$/.test(key) && pinValue.length < 4) {
+        pinValue += key;
+        setPinDots();
         if (pinValue.length === 4) attemptUnlock(pinValue, 'pin');
-      } else if (event.key === 'Backspace') { pinValue = pinValue.slice(0, -1); setPinDots(); }
+      } else if (event.key === 'Backspace') {
+        pinValue = pinValue.slice(0, -1);
+        setPinDots();
+      }
     });
-    $('#switch-word').addEventListener('click', () => {
-      const entry = $('#word-entry');
-      entry.hidden = !entry.hidden;
-      $('#keypad').hidden = !entry.hidden;
-      $('#pin-dots').hidden = !entry.hidden;
-      $('#passphrase-switch').hidden = false;
-      $('#passphrase').focus();
-      $('#switch-word').textContent = entry.hidden ? 'اكتبي «ليلى» بدل الأرقام' : 'ارجعي للأرقام';
-      $('#passcode-error').textContent = '';
-    });
-    $('#unlock-word').addEventListener('click', () => {
-      const password = $('#passphrase').value;
-      if (!password.trim()) { $('#passcode-error').textContent = 'اكتبي الاسم الأول ♥'; return; }
-      attemptUnlock(password, 'word');
-    });
-    $('#passphrase').addEventListener('keydown', event => { if (event.key === 'Enter') $('#unlock-word').click(); });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
