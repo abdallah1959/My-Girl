@@ -15,6 +15,7 @@
     const main = $('#main');
     if (!main || main.dataset.prepared === 'true') return;
     main.dataset.prepared = 'true';
+    main.classList.add('story-shell');
     const content = document.createElement('div');
     content.className = 'story-content';
     while (main.firstChild) content.appendChild(main.firstChild);
