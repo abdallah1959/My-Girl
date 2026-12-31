@@ -611,3 +611,14 @@ body{scrollbar-color:#b58a78 transparent}
   .letter-beat{opacity:1!important;transition:none!important}
   .jar-illustration,.reason-slip,.floating-music:after{animation:none!important}
 }
+
+/* Heart-shaped playhead */
+.audio-details input[type=range]::-webkit-slider-thumb{
+  clip-path:polygon(50% 92%,8% 55%,4% 40%,7% 23%,19% 10%,34% 9%,50% 25%,66% 9%,81% 10%,93% 23%,96% 40%,92% 55%);
+  border:0;background:linear-gradient(145deg,#f5c4b8,#b85e81);
+  box-shadow:0 0 0 4px rgba(208,135,156,.16),0 3px 8px rgba(0,0,0,.24)
+}
+.audio-details input[type=range]::-moz-range-thumb{
+  clip-path:polygon(50% 92%,8% 55%,4% 40%,7% 23%,19% 10%,34% 9%,50% 25%,66% 9%,81% 10%,93% 23%,96% 40%,92% 55%);
+  border:0;background:linear-gradient(145deg,#f5c4b8,#b85e81);
+}
