@@ -69,6 +69,8 @@ Target: two invited accounts, private shared space, zero recurring spend and no 
 - Initial schema migration applied successfully; 14 public tables were verified and RLS is enabled on all of them.
 - One shared space row exists; no user accounts have been invited or attached yet.
 - 19 foreign-key indexes were added after the initial schema.
+- Ownership and admin-only mutation policies were hardened in a follow-up migration: ordinary members can now update/delete only records they created; a space admin may manage all records. Capsule reads remain gated by release time.
+- Supabase security advisor currently reports no security lint findings. Runtime isolation still needs a real two-user and third-user test once accounts exist.
 - Cloudflare R2 is not activated and will not be activated under the zero-cost rule.
 - Supabase Free Storage limit is 50 MB per file; it does not meet the approved 250 MB per-video target.
 - Google Drive and Dropbox have been evaluated at the documentation level only. No OAuth app, provider token, media bucket, or private playback endpoint has been configured.
