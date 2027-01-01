@@ -1,4 +1,5 @@
 import {
+  extractBearerToken,
   normalizeInvitePayload,
   secureEquals,
 } from "./helpers.ts";
@@ -68,5 +69,21 @@ Deno.test("compares bootstrap secrets exactly", () => {
   }
   if (!secureEquals("مفتاح", "مفتاح")) {
     throw new Error("Equal Unicode secrets were rejected");
+  }
+});
+
+Deno.test("extracts only a well-formed bearer token", () => {
+  if (extractBearerToken("Bearer abc.def.ghi") !== "abc.def.ghi") {
+    throw new Error("Could not extract a valid bearer token");
+  }
+  if (extractBearerToken("bearer token-value") !== "token-value") {
+    throw new Error("Bearer scheme matching should be case-insensitive");
+  }
+
+  const invalidHeaders = [null, "", "Basic token-value", "Bearer", "Bearer ", "Bearer one two"];
+  for (const header of invalidHeaders) {
+    if (extractBearerToken(header) !== null) {
+      throw new Error("An invalid authorization header was accepted");
+    }
   }
 });
