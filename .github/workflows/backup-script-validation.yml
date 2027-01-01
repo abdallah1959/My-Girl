@@ -12,6 +12,8 @@ on:
   pull_request:
     paths:
       - "backup/*.ps1"
+      - "daftarna/app.js"
+      - "supabase/functions/invite-member/**/*.ts"
       - ".github/workflows/backup-script-validation.yml"
 
 permissions:
