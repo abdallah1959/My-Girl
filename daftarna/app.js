@@ -273,7 +273,8 @@ async function loadQuestions() {
         space_id: currentSpaceId,
         question_id: question.id,
         user_id: user.id,
-        answer: { text: value }
+        answer: { text: value },
+        updated_at: new Date().toISOString()
       }, { onConflict: "question_id,user_id" });
 
       if (error) {
