@@ -1,6 +1,6 @@
 # Daftarna — Free Hosting & Operations Plan
 
-Status: planning baseline (no cloud project provisioned yet)
+Status: Supabase Free project provisioned; initial schema and RLS migration applied. Media storage remains blocked pending a zero-cost activation path.
 Target: two invited accounts, private shared space, zero recurring spend.
 
 ## Non-negotiable constraints
@@ -11,8 +11,8 @@ Target: two invited accounts, private shared space, zero recurring spend.
 
 ## Proposed free-tier architecture
 - GitHub Pages: static frontend and public application shell. The repository is public, so only source code and non-sensitive assets/configuration belong here.
-- Supabase Free: PostgreSQL, Auth, Realtime and small structured records. Current published limits include 500 MB database, 1 GB file storage, 5 GB egress and automatic pausing after one week of low activity. Keep media out of Supabase Storage where possible.
-- Cloudflare R2 Standard: private object storage for photos/videos. Published free tier: 10 GB-month storage, 1 million Class A operations and 10 million Class B operations per month; Internet egress is free. Usage beyond included amounts can be billable, so hard application-side quotas and monitoring are mandatory.
+- Supabase Free: PostgreSQL, Auth, Realtime and small structured records. Current published limits include 500 MB database, 1 GB file storage, 5 GB egress and automatic pausing after one week of low activity. Supabase Free Storage has a 50 MB maximum per file, so it cannot directly satisfy the selected 250 MB video limit.
+- Cloudflare R2 Standard: preferred private object storage for photos/videos only if it can be activated without a payment method or billing commitment. Current account API check returned 403 requiring R2 activation through the dashboard. Official setup requires completing an R2 subscription checkout; do not activate it under the zero-cost constraint without explicit owner approval. Free included usage does not remove the risk of usage-based charges beyond limits.
 - Cloudflare Worker: authorization and short-lived upload/download URL broker. Browser uploads directly to R2; do not proxy 250 MB files through a Worker because the Free plan request-body limit is 100 MB.
 - Cloudflare Cron: operational health checks, quota checks and backup reminders. Do not represent Cron pings as a guaranteed way to defeat Supabase inactivity pausing. Supabase says a few user database requests daily may help but is not a guarantee; the Free project can still be paused. Treat resumption as a documented recovery procedure.
 
@@ -66,8 +66,15 @@ Target: two invited accounts, private shared space, zero recurring spend.
 7. Test with two accounts and a third unauthorized account.
 8. Deploy to a preview branch/site; cut over the existing live URL only after explicit approval.
 
+## Current implementation status
+- Supabase project `daftarna` was created in `eu-central-1` and reports `ACTIVE_HEALTHY`.
+- Initial schema migration applied successfully; 14 public tables were verified and RLS is enabled on all of them.
+- One shared space row has been created; no user accounts have been invited or attached yet.
+- Cloudflare R2 bucket listing returned HTTP 403 with error requiring R2 activation in the dashboard. Official R2 setup says an R2 subscription checkout is required and a billing profile/payment method is needed for activation. This is not being enabled under the zero-cost rule.
+- Supabase Free Storage limit is 50 MB per file; it does not meet the approved 250 MB per-video target. A different no-payment-method media strategy must be verified before implementation.
+
 ## Current blockers / owner decisions
 - Supabase organization must be selected by the owner before project creation.
 - Confirm the Supabase project quote is $0 before provisioning.
-- Confirm Cloudflare R2 activation and billing prerequisites are zero-cost before creating buckets.
-- Confirm the email address to invite for the second account; never commit it to this public repository.
+- Choose a media provider that supports private 250 MB uploads without requiring a payment method or paid subscription; do not activate R2 unless the zero-cost condition is proven.
+- Confirm the two account email addresses before invitations; never commit them to this public repository.
