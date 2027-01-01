@@ -103,3 +103,7 @@ powershell -ExecutionPolicy Bypass -File .\daftarna-preflight.ps1 -RepositoryPat
 - حالة BitLocker/Device Encryption إن أمكن قراءتها.
 
 لو حالة التشفير ظهرت Unknown، راجع إعدادات Windows Security أو Device Encryption بنفسك قبل تصدير قاعدة البيانات؛ لا تعتبر Unknown دليلاً على أن القرص مشفر.
+
+## ملاحظة خصوصية الأسئلة في دفترنا
+
+إجابات الأسئلة محفوظة بشكل مستقل لكل حساب. كل شخص يشوف إجاباته هو فقط، ولا تظهر إجابة الطرف الآخر تلقائياً. يمكن لاحقاً إضافة خطوة اختيارية لمشاركة إجابة بعينها بعد موافقة صاحبها.
