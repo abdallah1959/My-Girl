@@ -287,12 +287,11 @@ async function loadAdminPanel() {
         return;
       }
 
-      inviteStatus.textContent = "تم إنشاء الدعوة. " + String(data.message || "على صاحب البريد مراجعة رسالة الدعوة.");
-      membersMeta.textContent = String(2 - Number(data.remainingSlots ?? 0)) + " من 2 حساب";
-      emailInput.value = "";
-      nameInput.value = "";
-      inviteButton.textContent = "تم إرسال الدعوة";
-      inviteButton.disabled = true;
+      await loadAdminPanel();
+      const refreshedStatus = document.querySelector(".admin-invite-form [role='status']");
+      if (refreshedStatus) {
+        refreshedStatus.textContent = "تم إنشاء الدعوة. " + String(data.message || "على صاحب البريد مراجعة رسالة الدعوة.");
+      }
     } catch (error) {
       console.error("Invitation request failed", error);
       inviteStatus.textContent = "حصل خطأ أثناء الاتصال بخدمة الدعوات. لم نتمكن من تأكيد إرسال الدعوة.";
