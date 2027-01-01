@@ -144,6 +144,125 @@ function renderComposer(section) {
   panel.insertBefore(form, list);
 }
 
+
+async function loadAdminPanel() {
+  document.getElementById("composer")?.remove();
+
+  const loading = document.createElement("div");
+  loading.className = "empty-state";
+  loading.textContent = "جاري تحميل لوحة التحكم…";
+  list.replaceChildren(loading);
+
+  const [membersResult, profileResult] = await Promise.all([
+    supabase.from("space_members")
+      .select("user_id, role, joined_at")
+      .eq("space_id", currentSpaceId)
+      .order("joined_at", { ascending: true }),
+    supabase.from("profiles")
+      .select("user_id, display_name, avatar_key")
+  ]);
+
+  if (membersResult.error || profileResult.error) {
+    console.error(membersResult.error || profileResult.error);
+    const failed = document.createElement("div");
+    failed.className = "empty-state";
+    failed.textContent = "مش قادرين نحمّل بيانات الإدارة دلوقتي.";
+    list.replaceChildren(failed);
+    return;
+  }
+
+  const memberIds = (membersResult.data || []).map((member) => member.user_id);
+  const profiles = new Map(
+    (profileResult.data || [])
+      .filter((profile) => memberIds.includes(profile.user_id))
+      .map((profile) => [profile.user_id, profile])
+  );
+
+  const layout = document.createElement("div");
+  layout.className = "admin-layout";
+
+  const membersPanel = document.createElement("section");
+  membersPanel.className = "admin-panel";
+  const membersHeading = document.createElement("h3");
+  membersHeading.textContent = "أعضاء المساحة";
+  membersPanel.append(membersHeading);
+
+  const membersMeta = document.createElement("p");
+  membersMeta.className = "admin-subtitle";
+  membersMeta.textContent = String(membersResult.data?.length || 0) + " من 2 حساب";
+  membersPanel.append(membersMeta);
+
+  for (const member of membersResult.data || []) {
+    const profile = profiles.get(member.user_id);
+    const row = document.createElement("div");
+    row.className = "admin-member";
+
+    const name = document.createElement("strong");
+    name.textContent = profile?.display_name || "عضو في دفترنا";
+
+    const role = document.createElement("span");
+    role.className = "admin-role";
+    role.textContent = member.role === "admin" ? "مدير المساحة" : "عضو";
+
+    row.append(name, role);
+    membersPanel.append(row);
+  }
+
+  const inviteInfo = document.createElement("p");
+  inviteInfo.className = "admin-note";
+  inviteInfo.textContent = "الدعوات الآمنة قيد التجهيز. لن نرسل أي دعوة قبل نشر خدمة الدعوات وضبط مفاتيحها السرية.";
+  membersPanel.append(inviteInfo);
+
+  const countsSpec = [
+    ["الذكريات", "memories"],
+    ["الرسائل", "messages"],
+    ["الألبومات", "albums"],
+    ["أسباب الحب", "love_notes"],
+    ["الأسئلة", "questions"],
+    ["الوعود", "promises"],
+    ["الأمنيات", "wishes"],
+    ["المواعيد", "special_dates"],
+    ["الوسائط", "media_items"],
+    ["الكبسولات المفتوحة", "capsules"]
+  ];
+
+  const countResults = await Promise.all(
+    countsSpec.map(async ([label, table]) => {
+      const result = await supabase.from(table)
+        .select("id", { count: "exact", head: true })
+        .eq("space_id", currentSpaceId);
+      return { label, count: result.count ?? 0, error: result.error };
+    })
+  );
+
+  const statsPanel = document.createElement("section");
+  statsPanel.className = "admin-panel";
+  const statsHeading = document.createElement("h3");
+  statsHeading.textContent = "ملخص دفترنا";
+  statsPanel.append(statsHeading);
+
+  const statsGrid = document.createElement("div");
+  statsGrid.className = "admin-stats";
+
+  for (const item of countResults) {
+    const stat = document.createElement("div");
+    stat.className = "admin-stat";
+
+    const value = document.createElement("strong");
+    value.textContent = item.error ? "—" : String(item.count);
+
+    const label = document.createElement("span");
+    label.textContent = item.label;
+
+    stat.append(value, label);
+    statsGrid.append(stat);
+  }
+
+  statsPanel.append(statsGrid);
+  layout.append(membersPanel, statsPanel);
+  list.replaceChildren(layout);
+}
+
 async function loadQuestions() {
   const { data: userResult, error: userError } = await supabase.auth.getUser();
   if (userError || !userResult?.user) {
@@ -368,11 +487,8 @@ $("tabs").addEventListener("click", async (event) => {
   if (tab.dataset.tab === "admin") {
     $("section-title").textContent = "لوحة التحكم";
     $("section-eyebrow").textContent = "SPACE ADMIN";
-    const placeholder = document.createElement("div");
-    placeholder.className = "empty-state";
-    placeholder.textContent = "لوحة الإدارة هتظهر هنا بعد اكتمال إعداد الحسابات والصلاحيات.";
-    list.replaceChildren(placeholder);
     document.querySelectorAll(".tab").forEach((item) => item.classList.toggle("active", item === tab));
+    await loadAdminPanel();
     return;
   }
   await loadSection(tab.dataset.tab);
