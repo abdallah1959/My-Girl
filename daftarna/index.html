@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e8"><meta name="description" content="مساحة خاصة تجمع عبدالله وسلمى — دفترنا.">
+<title>دفترنا — مساحة خاصة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css"><script type="module" src="./app.js"></script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<main class="page-shell">
+<header class="topbar"><a class="brand" href="./" aria-label="دفترنا"><span class="brand-mark">د<span>×</span>س</span><span class="brand-copy"><strong>دفترنا</strong><small>مساحتنا الصغيرة</small></span></a><span class="private-label"><i></i> مساحة خاصة</span></header>
+<section id="auth-view" class="auth-layout">
+<div class="intro"><span class="eyebrow">A PLACE THAT BELONGS TO US</span><h1>كل حكاية حلوة<br><em>تستاهل مكانها</em></h1><p>ذكرياتنا وكلامنا وصورنا في مكان واحد، ما يفتحه غير حسابينا.</p>
+<div class="intro-rule"><span></span><b>عبدالله × سلمى</b><span></span></div>
+<div class="privacy-points">
+<div><span class="point-icon">01</span><span><b>حساب مستقل لكل واحد</b><small>كل واحد يدخل ببياناته الخاصة</small></span></div>
+<div><span class="point-icon">02</span><span><b>دعوة خاصة</b><small>المساحة مخصصة لعضوين فقط</small></span></div>
+<div><span class="point-icon">03</span><span><b>ذكريات محفوظة</b><small>رسائل وصور وتفاصيل حكايتنا</small></span></div>
+</div></div>
+<section class="auth-card" aria-labelledby="login-title"><div class="card-ornament">✳</div><span class="eyebrow">WELCOME BACK</span><h2 id="login-title">ادخل دفترنا</h2><p class="card-subtitle">استخدم البريد الإلكتروني وكلمة المرور الخاصة بحسابك.</p>
+<form id="login-form"><label for="email">البريد الإلكتروني</label><input id="email" name="email" type="email" autocomplete="username" placeholder="name@example.com" required>
+<label for="password">كلمة المرور</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required minlength="6"><button id="toggle-password" class="show-password" type="button" aria-label="إظهار كلمة المرور">إظهار</button></div>
+<button class="primary-button" type="submit"><span>دخول المساحة</span><b>←</b></button></form>
+<button id="forgot-password" class="text-button" type="button">نسيت كلمة المرور؟</button><p id="auth-message" class="feedback" role="status" aria-live="polite"></p>
+<div class="card-foot"><span>✦</span> الدخول متاح للحسابات المدعوة فقط <span>✦</span></div></section></section>
+<section id="app-view" class="app-view" hidden>
+<div class="welcome-row"><div><span class="eyebrow">OUR PRIVATE SPACE</span><h1 id="welcome-title">أهلاً بيك في <em>دفترنا</em></h1><p id="welcome-user"></p></div><button id="logout" class="quiet-button" type="button">تسجيل الخروج</button></div>
+<nav class="tabs" id="tabs" aria-label="أقسام دفترنا">
+<button class="tab active" data-tab="memories">الذكريات</button><button class="tab" data-tab="messages">رسائلنا</button><button class="tab" data-tab="albums">الألبومات</button><button class="tab" data-tab="love_notes">ليه بحبك</button><button class="tab" data-tab="questions">أسئلتنا</button><button class="tab" data-tab="promises">وعودنا</button><button class="tab" data-tab="wishes">أمنياتنا</button><button class="tab" data-tab="special_dates">مواعيدنا</button><button class="tab" data-tab="capsules">الكبسولات</button><button class="tab admin-tab" data-tab="admin" hidden>لوحة التحكم</button></nav>
+<section class="content-panel"><div class="panel-heading"><div><span class="eyebrow" id="section-eyebrow">OUR MEMORIES</span><h2 id="section-title">الذكريات</h2></div><span class="panel-flower">✳</span></div><div id="content-list" class="content-list"><div class="empty-state">جاري تحميل المساحة…</div></div></section>
+<p class="app-footnote">دفترنا مساحة خاصة — مش ظاهر فيها أي محتوى إلا بعد تسجيل الدخول والتحقق من عضويتك.</p></section>
+<footer class="footer"><span>MADE WITH CARE</span><span>© 2027 · DAFTARNA</span></footer></main>
+<div id="busy" class="busy-overlay" hidden><div class="spinner"></div><span>لحظة صغيرة…</span></div>
+</body></html>
