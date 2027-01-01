@@ -1,10 +1,10 @@
 # Daftarna — Free Hosting & Operations Plan
 
 Status: Supabase Free project provisioned; initial schema and RLS migration applied. Private media storage is not yet selected or implemented.
-Target: two invited accounts, private shared space, zero recurring spend and no payment card.
+Target: two invited accounts, private shared space, and zero recurring spend. A payment card may be used only for a genuinely free service with no paid activation, recurring charge, usage-based overage, or automatic upgrade; any temporary verification hold must be disclosed first.
 
 ## Non-negotiable constraints
-- No paid subscription, paid domain, paid hosting, automatic upgrade, billing commitment, or usage-based service unless Abdallah explicitly changes the budget.
+- No paid subscription, paid domain, paid hosting, automatic upgrade, billing commitment, or usage-based overage. A card is permitted only for a genuinely free plan with no billable path or automatic conversion; never activate a paid subscription or add a billing commitment.
 - Never put provider secret/service-role keys, refresh tokens, private signed URLs, or personal exports in browser code or this public repository.
 - Do not put private photos, videos, message contents, credentials, or personal exports in this public GitHub repository.
 - The current GitHub Pages site remains untouched until the replacement is tested and explicitly approved for cutover.
@@ -37,7 +37,10 @@ Target: two invited accounts, private shared space, zero recurring spend and no 
 ## Backup and recovery
 - Export structured database data to a user-downloadable archive.
 - Export media inventory and download media files in a resumable way.
-- Keep backups encrypted on the owners' devices; do not claim an independent cloud backup unless a second free destination and its limits are verified.
+- Use a local encrypted Restic repository on the currently available laptop as a temporary first backup, then copy the repository to the old laptop when it is available. Verify the copied repository and perform a test restore before removing or repurposing any copy.
+- Keep the Restic password outside the repository and outside this public repository; losing it means losing access to the encrypted backup.
+- The PowerShell starter tool is in `backup/daftarna-backup.ps1`, with Windows instructions in `backup/README.md`. It is a local backup layer only; it does not yet export Supabase or fetch cloud media automatically.
+- Do not claim an independent cloud backup until a second free destination, account inactivity policy, quotas, private access and restore flow have been verified.
 - Include a restore manifest with object keys, checksums, metadata and schema version.
 - Test restore to a separate test project/local environment before relying on backups.
 - Supabase Free does not include managed automatic backups; schedule owner-visible exports and reminders rather than promising silent cloud backups.
@@ -71,7 +74,7 @@ Target: two invited accounts, private shared space, zero recurring spend and no 
 - 19 foreign-key indexes were added after the initial schema.
 - Ownership and admin-only mutation policies were hardened in a follow-up migration: ordinary members can now update/delete only records they created; a space admin may manage all records. Capsule reads remain gated by release time.
 - Supabase security advisor currently reports no security lint findings. Runtime isolation still needs a real two-user and third-user test once accounts exist.
-- Cloudflare R2 is not activated and will not be activated under the zero-cost rule.
+- Cloudflare R2 is not activated. Its current activation flow requires a billing profile/payment method and usage-based billing, so it remains excluded unless a genuinely zero-charge activation with no possible overage is proven.
 - Supabase Free Storage limit is 50 MB per file; it does not meet the approved 250 MB per-video target.
 - Google Drive and Dropbox have been evaluated at the documentation level only. Dropbox connection is being offered for the storage proof of concept, but no provider token, media bucket, or private playback endpoint has been configured.
 - The development branch now contains the Arabic login shell, member-gated section navigation, and initial create forms for memories, messages, albums, love notes, promises, wishes and special dates. Questions and capsules remain read-only until their answer and encryption flows are implemented. The existing GitHub Pages site and default branch have not been changed.
