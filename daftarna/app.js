@@ -1,0 +1,176 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://kzurbfugwepmydgtomhl.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Ve35pXAKAIb2dAAo384NvQ_2cB23DeO";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const $ = (id) => document.getElementById(id);
+const authView = $("auth-view");
+const appView = $("app-view");
+const authMessage = $("auth-message");
+const busy = $("busy");
+const list = $("content-list");
+let currentSpaceId = null;
+
+const sections = {
+  memories: { title: "الذكريات", eyebrow: "OUR MEMORIES", table: "memories", fields: ["title", "body"], date: "happened_at" },
+  messages: { title: "رسائلنا", eyebrow: "OUR WORDS", table: "messages", fields: ["body"], date: "created_at" },
+  albums: { title: "الألبومات", eyebrow: "OUR ALBUMS", table: "albums", fields: ["title", "description"], date: "created_at" },
+  love_notes: { title: "ليه بحبك", eyebrow: "100 LITTLE REASONS", table: "love_notes", fields: ["body"], date: "created_at" },
+  questions: { title: "أسئلتنا", eyebrow: "GET TO KNOW US", table: "questions", fields: ["prompt"], date: "created_at" },
+  promises: { title: "وعودنا", eyebrow: "OUR PROMISES", table: "promises", fields: ["title", "body"], date: "created_at" },
+  wishes: { title: "أمنياتنا", eyebrow: "OUR WISHES", table: "wishes", fields: ["body"], date: "created_at" },
+  special_dates: { title: "مواعيدنا", eyebrow: "SAVE THE DATES", table: "special_dates", fields: ["title", "notes"], date: "event_date" },
+  capsules: { title: "الكبسولات الزمنية", eyebrow: "OPEN AT THE RIGHT TIME", table: "capsules", fields: ["title"], date: "release_at" }
+};
+
+function setBusy(value) { busy.hidden = !value; }
+function setMessage(message, success = false) {
+  authMessage.textContent = message;
+  authMessage.classList.toggle("success", success);
+}
+function showAuth(message = "") {
+  appView.hidden = true;
+  authView.hidden = false;
+  setBusy(false);
+  if (message) setMessage(message);
+}
+function setWelcomeTitle(name) {
+  const heading = $("welcome-title");
+  heading.replaceChildren(document.createTextNode("أهلاً بيك في "));
+  const emphasis = document.createElement("em");
+  emphasis.textContent = name;
+  heading.append(emphasis);
+}
+async function showApp(user) {
+  setBusy(true);
+  try {
+    const { data: membership, error: memberError } = await supabase
+      .from("space_members").select("space_id, role").eq("user_id", user.id).maybeSingle();
+    if (memberError) throw memberError;
+    if (!membership) {
+      await supabase.auth.signOut();
+      showAuth("الحساب ده لسه مش مضاف لمساحة دفترنا. لازم توصلك دعوة الأول.");
+      return;
+    }
+    const { data: space, error: spaceError } = await supabase
+      .from("spaces").select("id, name").eq("id", membership.space_id).single();
+    if (spaceError) throw spaceError;
+    currentSpaceId = space.id;
+    $("welcome-user").textContent = user.email || "عضو في دفترنا";
+    setWelcomeTitle(space.name);
+    document.querySelector(".admin-tab").hidden = membership.role !== "admin";
+    authView.hidden = true;
+    appView.hidden = false;
+    await loadSection("memories");
+  } catch (error) {
+    console.error(error);
+    await supabase.auth.signOut();
+    showAuth("حصلت مشكلة في التحقق من عضويتك. جرّب تاني بعد شوية.");
+  } finally { setBusy(false); }
+}
+function makeCard(row, section) {
+  const card = document.createElement("article");
+  card.className = "item-card";
+  const heading = document.createElement("h3");
+  const title = section.fields.map((field) => row[field]).find(Boolean) || "ذكرى من دفترنا";
+  heading.textContent = title;
+  card.append(heading);
+  const bodyField = section.fields.find((field) => field !== "title" && field !== "prompt") || null;
+  if (bodyField && row[bodyField] && row[bodyField] !== title) {
+    const body = document.createElement("p");
+    body.textContent = row[bodyField];
+    card.append(body);
+  }
+  if (section.date && row[section.date]) {
+    const meta = document.createElement("div");
+    meta.className = "item-meta";
+    const date = new Date(row[section.date]);
+    meta.textContent = Number.isNaN(date.getTime()) ? String(row[section.date]) : date.toLocaleDateString("ar-EG");
+    card.append(meta);
+  }
+  return card;
+}
+async function loadSection(key) {
+  const section = sections[key];
+  if (!section || !currentSpaceId) return;
+  document.querySelectorAll(".tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === key));
+  $("section-title").textContent = section.title;
+  $("section-eyebrow").textContent = section.eyebrow;
+  const loading = document.createElement("div");
+  loading.className = "empty-state";
+  loading.textContent = "جاري تحميل المحتوى…";
+  list.replaceChildren(loading);
+  const columns = [...new Set(["id", "space_id", ...section.fields, section.date, "created_at"].filter(Boolean))].join(",");
+  const { data, error } = await supabase.from(section.table).select(columns)
+    .eq("space_id", currentSpaceId).order(section.date || "created_at", { ascending: false }).limit(60);
+  if (error) {
+    console.error(error);
+    const failed = document.createElement("div");
+    failed.className = "empty-state";
+    failed.textContent = "مش قادرين نحمّل القسم دلوقتي.";
+    list.replaceChildren(failed);
+    return;
+  }
+  if (!data?.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = key === "capsules" ? "مفيش كبسولات متاحة للفتح حالياً." : "لسه مفيش محتوى هنا. أول ذكرى هتبدأ الحكاية.";
+    list.replaceChildren(empty);
+    return;
+  }
+  list.replaceChildren(...data.map((row) => makeCard(row, section)));
+}
+
+$("login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  setBusy(true); setMessage("");
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    setBusy(false);
+    setMessage("البريد الإلكتروني أو كلمة المرور غير صحيحة، أو الحساب لم يتم تفعيله.");
+    return;
+  }
+  await showApp(data.user);
+});
+$("toggle-password").addEventListener("click", () => {
+  const field = $("password");
+  const reveal = field.type === "password";
+  field.type = reveal ? "text" : "password";
+  $("toggle-password").textContent = reveal ? "إخفاء" : "إظهار";
+});
+$("forgot-password").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  if (!email) { setMessage("اكتب بريدك الإلكتروني الأول عشان نبعتلك رابط إعادة التعيين."); return; }
+  setBusy(true);
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.href });
+  setBusy(false);
+  setMessage(error ? "مش قادرين نبعت رابط الاستعادة دلوقتي." : "لو البريد مسجل، هيوصلك رابط إعادة تعيين كلمة المرور.", !error);
+});
+$("logout").addEventListener("click", async () => {
+  setBusy(true); await supabase.auth.signOut(); currentSpaceId = null; showAuth();
+});
+$("tabs").addEventListener("click", async (event) => {
+  const tab = event.target.closest("[data-tab]");
+  if (!tab) return;
+  if (tab.dataset.tab === "admin") {
+    $("section-title").textContent = "لوحة التحكم";
+    $("section-eyebrow").textContent = "SPACE ADMIN";
+    const placeholder = document.createElement("div");
+    placeholder.className = "empty-state";
+    placeholder.textContent = "لوحة الإدارة هتظهر هنا بعد اكتمال إعداد الحسابات والصلاحيات.";
+    list.replaceChildren(placeholder);
+    document.querySelectorAll(".tab").forEach((item) => item.classList.toggle("active", item === tab));
+    return;
+  }
+  await loadSection(tab.dataset.tab);
+});
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_IN" && session?.user && authView.hidden === false) {
+    queueMicrotask(() => showApp(session.user));
+  }
+});
+const { data: sessionData } = await supabase.auth.getSession();
+if (sessionData.session?.user) await showApp(sessionData.session.user);
