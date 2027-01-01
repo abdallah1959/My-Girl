@@ -25,4 +25,4 @@ It does not include:
 
 The snapshot is stored outside supabase/migrations intentionally. Do not run it as a migration or use it to overwrite an existing project. Use the owner-run supabase db dump workflow and the current official Supabase restore guide for a real backup. Restore into a separate test environment first, then compare schema, policies, function privileges, triggers, Auth configuration, and object counts.
 
-The original applied migration history has six versions; only the last three migration source files are currently present in the repository. See supabase/migrations/README.md.
+The original applied migration history has seven versions; only the last four migration source files are currently present in the repository. See supabase/migrations/README.md.
