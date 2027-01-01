@@ -12,7 +12,8 @@ Target: two invited accounts, private shared space, zero recurring spend.
 ## Proposed free-tier architecture
 - GitHub Pages: static frontend and public application shell. The repository is public, so only source code and non-sensitive assets/configuration belong here.
 - Supabase Free: PostgreSQL, Auth, Realtime and small structured records. Current published limits include 500 MB database, 1 GB file storage, 5 GB egress and automatic pausing after one week of low activity. Supabase Free Storage has a 50 MB maximum per file, so it cannot directly satisfy the selected 250 MB video limit.
-- Cloudflare R2 Standard: preferred private object storage for photos/videos only if it can be activated without a payment method or billing commitment. Current account API check returned 403 requiring R2 activation through the dashboard. Official setup requires completing an R2 subscription checkout; do not activate it under the zero-cost constraint without explicit owner approval. Free included usage does not remove the risk of usage-based charges beyond limits.
+- Cloudflare R2 Standard: not currently eligible under the strict no-payment-method rule. The account API returned 403 until R2 activation. Official setup requires an R2 subscription checkout and a billing profile/payment method. Do not activate it under the zero-cost constraint.
+- Google Drive is the leading alternative to investigate for private media: personal accounts get up to 15 GB shared across Drive, Gmail and Photos, and Drive API supports resumable uploads for large files. It needs a carefully designed OAuth flow, shared-folder permissions and private streaming tests; the storage belongs to the Google account owner and shares that account's quota. Do not implement until OAuth persistence and privacy are validated.
 - Cloudflare Worker: authorization and short-lived upload/download URL broker. Browser uploads directly to R2; do not proxy 250 MB files through a Worker because the Free plan request-body limit is 100 MB.
 - Cloudflare Cron: operational health checks, quota checks and backup reminders. Do not represent Cron pings as a guaranteed way to defeat Supabase inactivity pausing. Supabase says a few user database requests daily may help but is not a guarantee; the Free project can still be paused. Treat resumption as a documented recovery procedure.
 
@@ -76,5 +77,5 @@ Target: two invited accounts, private shared space, zero recurring spend.
 ## Current blockers / owner decisions
 - Supabase organization must be selected by the owner before project creation.
 - Confirm the Supabase project quote is $0 before provisioning.
-- Choose a media provider that supports private 250 MB uploads without requiring a payment method or paid subscription; do not activate R2 unless the zero-cost condition is proven.
+- Validate Google Drive as a no-billing alternative for private 250 MB video upload/playback, or present another verified no-payment option. Supabase Storage Free is capped at 50 MB per file; Cloudflare R2 activation requires a billing profile/payment method. Preserve the 250 MB requirement unless the owner explicitly changes it.
 - Confirm the two account email addresses before invitations; never commit them to this public repository.
