@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { normalizeInvitePayload, secureEquals } from "./helpers.ts";
+import { extractBearerToken, normalizeInvitePayload, secureEquals } from "./helpers.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-daftarna-bootstrap-secret, x-retry-count, traceparent, tracestate, baggage",
@@ -93,12 +93,16 @@ Deno.serve(async (request: Request) => {
   let bootstrap = false;
 
   if (authorization) {
+    const accessToken = extractBearerToken(authorization);
+    if (!accessToken) {
+      return jsonResponse({ error: "Authentication required" }, 401, origin, allowedOrigin);
+    }
+
     const userClient = createClient(supabaseUrl, publishableKey, {
-      global: { headers: { Authorization: authorization } },
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const { data: userData, error: userError } = await userClient.auth.getUser();
+    const { data: userData, error: userError } = await userClient.auth.getUser(accessToken);
     if (userError || !userData.user) {
       return jsonResponse({ error: "Authentication required" }, 401, origin, allowedOrigin);
     }
