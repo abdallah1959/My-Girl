@@ -61,3 +61,28 @@ powershell -ExecutionPolicy Bypass -File .\daftarna-supabase-backup.ps1 -Reposit
 - لا توجد حتى الآن نسخة احتياطية ثالثة خارج أجهزتكم تم التحقق منها.
 
 لا نعتبر الأرشيف آمناً اعتماداً على رسالة نجاح النسخ فقط؛ لازم نجرب الاستعادة فعلياً.
+
+
+## المرحلة الرابعة: التأكد من تطابق الأرشيف قبل وبعد النقل
+
+استخدم أداة daftarna-integrity.ps1 لحساب بصمة SHA-256 لكل ملف. احفظ ملف الـmanifest خارج مجلد المصدر.
+
+### إنشاء الفهرس على اللابتوب الحالي
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File .\daftarna-integrity.ps1 -Action Create -SourcePath "D:\Daftarna-Backup" -ManifestPath "C:\Daftarna-Manifests\original.json"
+~~~
+
+استبدل المسارات بمسارات مجلد الأرشيف الفعلية. الأمر سيقرأ كل الملفات ويحسب بصمتها، وقد يستغرق وقتاً مع الأرشيف الكبير.
+
+### التحقق على اللابتوب القديم
+
+بعد نسخ مجلد الأرشيف كاملاً، انقل ملف original.json إليه أو استخدم مساراً آمناً له، ثم نفّذ:
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File .\daftarna-integrity.ps1 -Action Verify -SourcePath "E:\Daftarna-Backup" -ManifestPath "E:\Daftarna-Manifests\original.json"
+~~~
+
+يجب أن تظهر نتيجة PASS وأن يكون عدد الملفات الناقصة والمتغيرة صفراً. لو ظهر اختلاف، لا تحذف النسخة الأصلية ولا تستبدلها. افحص المسارات والأقراص وأعد النقل.
+
+الأداة تحسب SHA-256 لمحتويات الملفات، ولا ترفع البيانات إلى الإنترنت. لا تضع ملف manifest في مستودع GitHub العام إذا كان يكشف أسماء ملفات شخصية أو تنظيم الأرشيف.
