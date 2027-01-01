@@ -10,8 +10,9 @@ The remote Supabase project currently reports these applied migration versions:
 | 20270101153259 | enforce_two_members_per_space |
 | 20270101162815 | harden_two_member_trigger |
 | 20270101170010 | isolate_question_answers_by_user_and_space |
+| 20270101171256 | enforce_single_space_admin |
 
-The repository currently contains source SQL files for only the last three versions. The first three applied SQL files are not yet present in this folder.
+The repository currently contains source SQL files for the last four versions. The first three applied SQL files are not yet present in this folder.
 
 **Do not run the Supabase CLI db push command, migration repair, or attempt a fresh-project rebuild from this migration directory yet.** The local migration history is incomplete and must first be reconciled with the remote history. The backup helper exports the current database roles, schema, and data independently of this migration directory, but that dump must also be stored in the encrypted Restic repository and a restore must be tested.
 
