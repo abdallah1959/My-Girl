@@ -173,7 +173,7 @@ Deno.serve(async (request: Request) => {
 
   if (membershipInsertError) {
     await admin.auth.admin.deleteUser(invitedUserId);
-    return jsonResponse({ error: "The invitation was rolled back because the two-member limit or membership rules rejected it." }, 409, origin, allowedOrigin);
+    return jsonResponse({ error: "The invitation was rolled back because the two-member limit, single-admin rule, or membership rules rejected it." }, 409, origin, allowedOrigin);
   }
 
   const { error: profileError } = await admin
