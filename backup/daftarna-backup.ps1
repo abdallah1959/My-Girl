@@ -77,6 +77,9 @@ if ($RepositoryPath -match '^[A-Za-z]:\\?$' -or $RepositoryPath -eq [System.IO.P
 }
 
 if (-not (Test-Path -LiteralPath $RepositoryPath)) {
+    if ($Action -ne "Backup") {
+        throw "The repository folder does not exist. Run Action Backup first to initialize it."
+    }
     New-Item -ItemType Directory -Path $RepositoryPath -Force | Out-Null
 }
 elseif (-not (Test-Path -LiteralPath $RepositoryPath -PathType Container)) {
@@ -85,6 +88,9 @@ elseif (-not (Test-Path -LiteralPath $RepositoryPath -PathType Container)) {
 
 $repoConfig = Join-Path $RepositoryPath "config"
 $isNewRepository = -not (Test-Path -LiteralPath $repoConfig -PathType Leaf)
+if ($isNewRepository -and $Action -ne "Backup") {
+    throw "This folder is not an initialized Restic repository. Run Action Backup with a dedicated empty folder first."
+}
 if ($isNewRepository) {
     $existingItems = @(Get-ChildItem -LiteralPath $RepositoryPath -Force)
     if ($existingItems.Count -gt 0) {
@@ -106,6 +112,10 @@ if ($Action -eq "Backup") {
 }
 
 # The password is prompted for and passed to Restic only through this process environment.
+$securePassword = $null
+$secureConfirm = $null
+$confirmPassword = $null
+$plainPassword = $null
 $securePassword = Read-Host "Enter the Restic repository password (at least 16 characters for a new repository)" -AsSecureString
 $plainPassword = Convert-SecureStringToPlainText -SecureValue $securePassword
 
@@ -184,6 +194,8 @@ try {
 finally {
     Remove-Item Env:\RESTIC_PASSWORD -ErrorAction SilentlyContinue
     Remove-Item Env:\RESTIC_REPOSITORY -ErrorAction SilentlyContinue
+    if ($securePassword) { $securePassword.Dispose() }
+    if ($secureConfirm) { $secureConfirm.Dispose() }
     $securePassword = $null
     $secureConfirm = $null
     $confirmPassword = $null
