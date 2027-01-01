@@ -48,3 +48,28 @@ jobs:
 
             Write-Host "PowerShell syntax OK: $($script.Name)"
           }
+
+      - name: Smoke-test SHA-256 manifest creation and verification
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $root = Join-Path $env:RUNNER_TEMP "daftarna-integrity-smoke"
+          $source = Join-Path $root "source"
+          $manifest = Join-Path $root "manifests/original.json"
+          New-Item -ItemType Directory -Path $source -Force | Out-Null
+          Set-Content -LiteralPath (Join-Path $source "memory.txt") -Value "synthetic memory"
+          Set-Content -LiteralPath (Join-Path $source "nested-video.txt") -Value "synthetic media marker"
+
+          pwsh -NoProfile -File "backup/daftarna-integrity.ps1" -Action Create -SourcePath $source -ManifestPath $manifest
+          if ($LASTEXITCODE -ne 0) { throw "Manifest creation failed." }
+
+          pwsh -NoProfile -File "backup/daftarna-integrity.ps1" -Action Verify -SourcePath $source -ManifestPath $manifest
+          if ($LASTEXITCODE -ne 0) { throw "Valid archive did not pass verification." }
+
+          Set-Content -LiteralPath (Join-Path $source "memory.txt") -Value "changed synthetic memory"
+          & pwsh -NoProfile -File "backup/daftarna-integrity.ps1" -Action Verify -SourcePath $source -ManifestPath $manifest 2>&1 | Out-String | Write-Host
+          if ($LASTEXITCODE -eq 0) { throw "Integrity check failed to detect a changed file." }
+
+          Set-Content -LiteralPath (Join-Path $source "memory.txt") -Value "synthetic memory"
+          pwsh -NoProfile -File "backup/daftarna-integrity.ps1" -Action Verify -SourcePath $source -ManifestPath $manifest
+          if ($LASTEXITCODE -ne 0) { throw "Restored synthetic archive did not pass verification." }
