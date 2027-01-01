@@ -63,6 +63,10 @@ jobs:
         with:
           deno-version: v2.x
 
+      - name: Run invitation helper unit tests
+        shell: bash
+        run: deno test supabase/functions/invite-member/helpers_test.ts
+
       - name: Type-check invitation Edge Function
         shell: bash
         run: deno check supabase/functions/invite-member/index.ts
