@@ -478,8 +478,6 @@ button{-webkit-tap-highlight-color:transparent}
 #lyric-current.lyric-enter{animation:lyricEnter .55s cubic-bezier(.2,.75,.25,1) both}
 @keyframes lyricEnter{from{opacity:0;transform:translateY(9px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 #lyric-next{display:block;min-height:18px;color:#a99aaa;font:400 10px/1.7 'Noto Naskh Arabic',serif;opacity:.8}
-.lyric-progress{height:2px;margin-top:14px;background:rgba(255,255,255,.09);overflow:hidden}
-#lyric-progress-fill{display:block;width:0;height:100%;background:linear-gradient(90deg,#b45d79,#e9c28e);transition:width .15s linear}
 
 /* Song mini-player: icon stays, title briefly unfolds */
 .floating-music{
