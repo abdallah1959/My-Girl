@@ -15,6 +15,7 @@
   const requireFile = () => {
     const file = $("file").files[0];
     if (!file) throw new Error("اختار ملف اختبار أولًا.");
+    if (file.size === 0) throw new Error("اختار ملفًا غير فارغًا للاختبار.");
     if (file.size > 250 * 1024 * 1024) throw new Error("الاختبار محدود بـ250MB.");
     state.file = file;
     return file;
@@ -115,6 +116,7 @@
     if (!state.fileId) { status("اكتمل إرسال البيانات، لكن لم يصل معرّف الملف بعد. اضغط استكمال الرفع للاستعلام."); return; }
     log("اكتمل الرفع. Drive file ID: " + state.fileId);
     $("verify").disabled = false;
+    $("delete").disabled = false;
     $("resume").disabled = true;
     status("اكتمل الرفع. اضغط تنزيل ومقارنة SHA-256 للتحقق.");
   }
@@ -135,6 +137,19 @@
       status("فشل اختبار سلامة الملف.");
     }
   }
+  async function deleteUploadedFile() {
+    requireToken();
+    if (!state.fileId) throw new Error("لا يوجد ملف اختبار مرفوع لحذفه.");
+    if (!window.confirm("هل تريد حذف ملف الاختبار الذي أنشأته هذه الأداة من Google Drive؟")) return;
+    const response = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(state.fileId), { method: "DELETE", headers: authHeaders() });
+    if (!response.ok) throw new Error("فشل حذف ملف الاختبار: HTTP " + response.status);
+    log("تم حذف ملف الاختبار من Google Drive: " + state.fileId);
+    state.fileId = null;
+    state.session = null;
+    $("verify").disabled = true;
+    $("delete").disabled = true;
+    status("تم حذف ملف الاختبار. يمكنك الآن إنهاء الاتصال.");
+  }
   function disconnect() {
     if (state.token) {
       google.accounts.oauth2.revoke(state.token, () => log("تم إرسال طلب إلغاء صلاحية رمز الاختبار."));
@@ -143,6 +158,7 @@
     state.tokenClient = null;
     $("upload").disabled = true;
     $("verify").disabled = true;
+    $("delete").disabled = true;
     $("disconnect").disabled = true;
     status("تم إنهاء جلسة الاختبار محليًا.");
   }
@@ -150,6 +166,7 @@
   $("upload").addEventListener("click", () => startUpload().catch(reportError));
   $("resume").addEventListener("click", () => continueUpload().catch(reportError));
   $("verify").addEventListener("click", () => verifyDownload().catch(reportError));
+  $("delete").addEventListener("click", () => deleteUploadedFile().catch(reportError));
   $("disconnect").addEventListener("click", disconnect);
   $("file").addEventListener("change", () => {
     try {
