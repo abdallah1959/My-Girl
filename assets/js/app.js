@@ -210,7 +210,7 @@
   // Use the native Apple emoji font on Apple devices and the closest system
   // emoji font elsewhere, including text inserted later by the interactive UI.
   function initAppleEmojiRendering(root) {
-    const emojiPattern = /(?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic}(?:\\uFE0F|\\uFE0E)?)(?:\\u200D(?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic})(?:\\uFE0F|\\uFE0E)?)*|\\p{Regional_Indicator}{2}|[#*0-9]\\uFE0F?\\u20E3/gu;
+    const emojiPattern = /(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?)(?:\u200D(?:\p{Emoji_Presentation}|\p{Extended_Pictographic})(?:\uFE0F|\uFE0E)?)*|\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3/gu;
     const wrapNode = node => {
       if (!node || node.nodeType !== Node.TEXT_NODE || !node.parentElement) return;
       if (node.parentElement.closest('script,style,textarea,input,svg,.apple-emoji')) return;
