@@ -13,14 +13,14 @@ const list = $("content-list");
 let currentSpaceId = null;
 
 const sections = {
-  memories: { title: "الذكريات", eyebrow: "OUR MEMORIES", table: "memories", fields: ["title", "body"], date: "happened_at" },
-  messages: { title: "رسائلنا", eyebrow: "OUR WORDS", table: "messages", fields: ["body"], date: "created_at" },
-  albums: { title: "الألبومات", eyebrow: "OUR ALBUMS", table: "albums", fields: ["title", "description"], date: "created_at" },
-  love_notes: { title: "ليه بحبك", eyebrow: "100 LITTLE REASONS", table: "love_notes", fields: ["body"], date: "created_at" },
+  memories: { title: "الذكريات", eyebrow: "OUR MEMORIES", table: "memories", fields: ["title", "body"], date: "happened_at", form: [{key:"title",label:"عنوان الذكرى"},{key:"body",label:"احكيلنا عنها",area:true},{key:"happened_at",label:"تاريخ الذكرى",type:"date"}] },
+  messages: { title: "رسائلنا", eyebrow: "OUR WORDS", table: "messages", fields: ["body"], date: "created_at", form: [{key:"body",label:"اكتب رسالتك",area:true}] },
+  albums: { title: "الألبومات", eyebrow: "OUR ALBUMS", table: "albums", fields: ["title", "description"], date: "created_at", form: [{key:"title",label:"اسم الألبوم"},{key:"description",label:"وصف الألبوم",area:true}] },
+  love_notes: { title: "ليه بحبك", eyebrow: "100 LITTLE REASONS", table: "love_notes", fields: ["body"], date: "created_at", form: [{key:"body",label:"سبب جديد",area:true}] },
   questions: { title: "أسئلتنا", eyebrow: "GET TO KNOW US", table: "questions", fields: ["prompt"], date: "created_at" },
-  promises: { title: "وعودنا", eyebrow: "OUR PROMISES", table: "promises", fields: ["title", "body"], date: "created_at" },
-  wishes: { title: "أمنياتنا", eyebrow: "OUR WISHES", table: "wishes", fields: ["body"], date: "created_at" },
-  special_dates: { title: "مواعيدنا", eyebrow: "SAVE THE DATES", table: "special_dates", fields: ["title", "notes"], date: "event_date" },
+  promises: { title: "وعودنا", eyebrow: "OUR PROMISES", table: "promises", fields: ["title", "body"], date: "created_at", form: [{key:"title",label:"عنوان الوعد"},{key:"body",label:"تفاصيل الوعد",area:true}] },
+  wishes: { title: "أمنياتنا", eyebrow: "OUR WISHES", table: "wishes", fields: ["body"], date: "created_at", form: [{key:"body",label:"أمنيتك",area:true}] },
+  special_dates: { title: "مواعيدنا", eyebrow: "SAVE THE DATES", table: "special_dates", fields: ["title", "notes"], date: "event_date", form: [{key:"title",label:"المناسبة"},{key:"event_date",label:"التاريخ",type:"date"},{key:"notes",label:"تفاصيل",area:true}] },
   capsules: { title: "الكبسولات الزمنية", eyebrow: "OPEN AT THE RIGHT TIME", table: "capsules", fields: ["title"], date: "release_at" }
 };
 
@@ -91,9 +91,62 @@ function makeCard(row, section) {
   }
   return card;
 }
-async function loadSection(key) {
+
+function renderComposer(section) {
+  const old = document.getElementById("composer");
+  if (old) old.remove();
+  if (!section.form) return;
+  const form = document.createElement("form");
+  form.id = "composer";
+  form.className = "composer";
+  const heading = document.createElement("strong");
+  heading.textContent = "ضيف حاجة جديدة";
+  form.append(heading);
+  for (const field of section.form) {
+    const label = document.createElement("label");
+    label.textContent = field.label;
+    const control = field.area ? document.createElement("textarea") : document.createElement("input");
+    control.name = field.key;
+    control.required = true;
+    control.placeholder = field.label;
+    if (field.type) control.type = field.type;
+    label.append(control);
+    form.append(label);
+  }
+  const submit = document.createElement("button");
+  submit.type = "submit";
+  submit.className = "primary-button";
+  submit.textContent = "حفظ في دفترنا";
+  form.append(submit);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const payload = { space_id: currentSpaceId };
+    for (const field of section.form) {
+      const value = form.elements[field.key].value.trim();
+      if (!value) return;
+      payload[field.key] = field.type === "date" ? new Date(value + "T12:00:00").toISOString() : value;
+    }
+    const { data: { user } } = await supabase.auth.getUser();
+    if (section.table === "messages") payload.sender_id = user.id;
+    else payload.created_by = user.id;
+    if (section.table === "special_dates") payload.event_date = form.elements.event_date.value;
+    submit.disabled = true;
+    const { error } = await supabase.from(section.table).insert(payload);
+    submit.disabled = false;
+    if (error) {
+      console.error(error);
+      submit.textContent = "تعذر الحفظ — حاول تاني";
+      return;
+    }
+    await loadSection(Object.keys(sections).find(key => sections[key] === section));
+  });
+  const panel = document.querySelector(".content-panel");
+  panel.insertBefore(form, list);
+}
+\nasync function loadSection(key) {
   const section = sections[key];
   if (!section || !currentSpaceId) return;
+  renderComposer(section);
   document.querySelectorAll(".tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === key));
   $("section-title").textContent = section.title;
   $("section-eyebrow").textContent = section.eyebrow;
