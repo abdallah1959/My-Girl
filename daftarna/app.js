@@ -4,6 +4,9 @@ const SUPABASE_URL = "https://kzurbfugwepmydgtomhl.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Ve35pXAKAIb2dAAo384NvQ_2cB23DeO";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
+// Keep false until the Edge Function is deployed and all server-side secrets are configured.
+const INVITATIONS_ENABLED = false;
+
 const $ = (id) => document.getElementById(id);
 const authView = $("auth-view");
 const appView = $("app-view");
@@ -210,8 +213,94 @@ async function loadAdminPanel() {
 
   const inviteInfo = document.createElement("p");
   inviteInfo.className = "admin-note";
-  inviteInfo.textContent = "الدعوات الآمنة قيد التجهيز. لن نرسل أي دعوة قبل نشر خدمة الدعوات وضبط مفاتيحها السرية.";
+  inviteInfo.textContent = INVITATIONS_ENABLED
+    ? "تقدر تدعو الحساب الثاني بالبريد الإلكتروني. الدعوة لا تفتح المساحة إلا بعد قبول البريد وتعيين كلمة المرور."
+    : "نموذج الدعوة جاهز، لكنه مقفول حاليًا لحد نشر خدمة الدعوات وضبط أسرارها على الخادم.";
   membersPanel.append(inviteInfo);
+
+  const inviteForm = document.createElement("form");
+  inviteForm.className = "composer admin-invite-form";
+
+  const inviteHeading = document.createElement("strong");
+  inviteHeading.textContent = "دعوة الحساب الثاني";
+  inviteForm.append(inviteHeading);
+
+  const emailLabel = document.createElement("label");
+  emailLabel.textContent = "البريد الإلكتروني";
+  const emailInput = document.createElement("input");
+  emailInput.type = "email";
+  emailInput.name = "email";
+  emailInput.autocomplete = "email";
+  emailInput.placeholder = "name@example.com";
+  emailInput.required = true;
+  emailInput.disabled = !INVITATIONS_ENABLED || (membersResult.data || []).length >= 2;
+  emailLabel.append(emailInput);
+  inviteForm.append(emailLabel);
+
+  const nameLabel = document.createElement("label");
+  nameLabel.textContent = "الاسم الظاهر (اختياري)";
+  const nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.name = "display_name";
+  nameInput.maxLength = 80;
+  nameInput.placeholder = "الاسم اللي يظهر في دفترنا";
+  nameInput.disabled = !INVITATIONS_ENABLED || (membersResult.data || []).length >= 2;
+  nameLabel.append(nameInput);
+  inviteForm.append(nameLabel);
+
+  const inviteStatus = document.createElement("p");
+  inviteStatus.className = "admin-note";
+  inviteStatus.setAttribute("role", "status");
+  inviteStatus.setAttribute("aria-live", "polite");
+  inviteStatus.textContent = (membersResult.data || []).length >= 2
+    ? "المساحة مكتملة بالفعل: حسابان فقط."
+    : "لن يتم إرسال أي دعوة قبل تفعيل الخدمة من إعدادات المشروع.";
+  inviteForm.append(inviteStatus);
+
+  const inviteButton = document.createElement("button");
+  inviteButton.type = "submit";
+  inviteButton.className = "primary-button";
+  inviteButton.textContent = INVITATIONS_ENABLED ? "إرسال الدعوة" : "الدعوات غير مفعّلة";
+  inviteButton.disabled = !INVITATIONS_ENABLED || (membersResult.data || []).length >= 2;
+  inviteForm.append(inviteButton);
+
+  inviteForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!INVITATIONS_ENABLED || inviteButton.disabled) return;
+
+    const email = emailInput.value.trim();
+    const displayName = nameInput.value.trim();
+    if (!email) return;
+
+    inviteButton.disabled = true;
+    inviteStatus.textContent = "جاري تجهيز الدعوة…";
+
+    try {
+      const { data, error } = await supabase.functions.invoke("invite-member", {
+        body: { email, display_name: displayName }
+      });
+
+      if (error || !data?.success) {
+        console.error("Invitation request failed", error);
+        inviteStatus.textContent = "تعذر إرسال الدعوة. راجع إعدادات الخدمة أو حالة الحساب وحاول مرة أخرى.";
+        inviteButton.disabled = false;
+        return;
+      }
+
+      inviteStatus.textContent = "تم إنشاء الدعوة. " + String(data.message || "على صاحب البريد مراجعة رسالة الدعوة.");
+      membersMeta.textContent = String(2 - Number(data.remainingSlots ?? 0)) + " من 2 حساب";
+      emailInput.value = "";
+      nameInput.value = "";
+      inviteButton.textContent = "تم إرسال الدعوة";
+      inviteButton.disabled = true;
+    } catch (error) {
+      console.error("Invitation request failed", error);
+      inviteStatus.textContent = "حصل خطأ أثناء الاتصال بخدمة الدعوات. لم نتمكن من تأكيد إرسال الدعوة.";
+      inviteButton.disabled = false;
+    }
+  });
+
+  membersPanel.append(inviteForm);
 
   const countsSpec = [
     ["الذكريات", "memories"],
