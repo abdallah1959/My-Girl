@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { normalizeInvitePayload, secureEquals } from "./helpers.ts";
 
 const corsHeaders = {
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-daftarna-bootstrap-secret",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-daftarna-bootstrap-secret, x-retry-count, traceparent, tracestate, baggage",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
 };
