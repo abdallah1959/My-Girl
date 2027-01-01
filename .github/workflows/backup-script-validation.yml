@@ -1,0 +1,50 @@
+name: Validate backup PowerShell scripts
+
+on:
+  push:
+    branches:
+      - feature/everlasting-free-foundation
+    paths:
+      - "backup/*.ps1"
+      - ".github/workflows/backup-script-validation.yml"
+  pull_request:
+    paths:
+      - "backup/*.ps1"
+      - ".github/workflows/backup-script-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  parse-powershell:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Parse all backup PowerShell scripts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $scripts = Get-ChildItem -Path "backup" -Filter "*.ps1" -File
+          if (-not $scripts) {
+            throw "No backup PowerShell scripts were found."
+          }
+
+          foreach ($script in $scripts) {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              $script.FullName,
+              [ref]$tokens,
+              [ref]$parseErrors
+            ) | Out-Null
+
+            if ($parseErrors.Count -gt 0) {
+              Write-Host "Syntax errors in $($script.Name):"
+              $parseErrors | ForEach-Object { Write-Host $_.ToString() }
+              exit 1
+            }
+
+            Write-Host "PowerShell syntax OK: $($script.Name)"
+          }
