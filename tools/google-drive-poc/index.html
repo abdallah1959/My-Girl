@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>اختبار Google Drive — دفترنا</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#10151d;color:#eef3fa}
+    body{max-width:850px;margin:32px auto;padding:0 18px;line-height:1.7}
+    main{background:#192331;border:1px solid #344256;border-radius:16px;padding:22px}
+    h1{font-size:1.5rem} label{display:block;margin:14px 0 6px}
+    input,button{font:inherit;border-radius:9px;padding:10px;border:1px solid #52647a}
+    input{width:100%;box-sizing:border-box;background:#0e1722;color:#fff}
+    button{cursor:pointer;background:#275d91;color:white;margin:8px 4px 8px 0}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    progress{width:100%;height:18px}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c131c;padding:12px;border-radius:9px;min-height:90px}
+    .warn{color:#ffd58b}.muted{color:#afbdcd;font-size:.94rem}
+  </style>
+</head>
+<body>
+<main>
+  <h1>اختبار Google Drive المعزول — دفترنا</h1>
+  <p class="warn"><strong>تجربة فقط:</strong> لا تستخدم ملفات شخصية. اختر ملفًا اصطناعيًا لا يحتوي بيانات خاصة. لا تحفظ الصفحة أو رموز الدخول في الموقع المنشور.</p>
+  <p class="muted">يستخدم الاختبار صلاحية drive.file ورمز وصول مؤقتًا داخل الذاكرة. لا يوجد refresh token أو تخزين دائم للرموز. ابدأ بملف صغير، ثم جرّب ملفًا كبيرًا حتى 250MB.</p>
+  <label for="clientId">OAuth Client ID (Web application)</label>
+  <input id="clientId" autocomplete="off" placeholder="ضع Client ID هنا — لا تضع Client Secret">
+  <label for="file">ملف اختبار</label>
+  <input id="file" type="file">
+  <div>
+    <button id="connect">الاتصال بحساب Google</button>
+    <button id="upload" disabled>رفع الملف</button>
+    <button id="resume" disabled>استكمال الرفع</button>
+    <button id="verify" disabled>تنزيل ومقارنة SHA-256</button>
+    <button id="disconnect" disabled>إنهاء الاتصال</button>
+  </div>
+  <progress id="progress" max="100" value="0"></progress>
+  <p id="status" role="status">لم يبدأ الاختبار.</p>
+  <pre id="log" aria-live="polite"></pre>
+</main>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="./app.js"></script>
+</body>
+</html>
