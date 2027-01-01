@@ -684,7 +684,26 @@
     } else {
       lock.hidden = false;
       message.hidden = true;
-      $('#capsule-count').textContent = `باقي ${compactCountdown(capsuleAt - Date.now())} على 26 ديسمبر 2027`;
+      const remaining = splitTime(capsuleAt - Date.now());
+      const count = $('#capsule-count');
+      const prefix = document.createElement('span');
+      prefix.className = 'capsule-count-prefix';
+      prefix.textContent = 'باقي';
+
+      const main = document.createElement('span');
+      main.className = 'capsule-count-main';
+      const days = document.createElement('b');
+      days.textContent = String(remaining.days);
+      const dayLabel = document.createElement('small');
+      dayLabel.textContent = 'يوم';
+      main.append(days, dayLabel);
+
+      const time = document.createElement('span');
+      time.className = 'capsule-count-time';
+      time.dir = 'ltr';
+      time.textContent = `${pad(remaining.hours)}:${pad(remaining.minutes)}:${pad(remaining.seconds)}`;
+
+      count.replaceChildren(prefix, main, time);
     }
   }
 
