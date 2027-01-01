@@ -6,6 +6,7 @@ on:
       - feature/everlasting-free-foundation
     paths:
       - "backup/*.ps1"
+      - "daftarna/app.js"
       - ".github/workflows/backup-script-validation.yml"
   pull_request:
     paths:
