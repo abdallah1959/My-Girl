@@ -55,8 +55,10 @@ jobs:
 
 
       - name: Check Daftarna frontend JavaScript syntax
-        shell: bash
-        run: node --input-type=module --check < daftarna/app.js
+        shell: pwsh
+        run: |
+          pwsh -NoProfile -File "backup/test-frontend-syntax.ps1"
+          if ($LASTEXITCODE -ne 0) { throw "Frontend JavaScript syntax check failed." }
 
       - name: Run SHA-256 integrity tests on synthetic files
         shell: pwsh
