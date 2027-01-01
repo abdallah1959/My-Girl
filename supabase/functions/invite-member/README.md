@@ -12,6 +12,12 @@ This function is the supported path for provisioning the two private Daftarna ac
 - Supabase injects its secret key into the Edge Function runtime. It is never returned to the browser.
 - No credentials, email addresses, bootstrap secret, or service secret belong in Git.
 
+## Auth access restrictions before deployment
+
+In Supabase Dashboard → Authentication → Settings → General, verify **Allow new users to sign up** is OFF and **Allow anonymous sign-ins** is OFF before opening the invitation path. The sign-in-only application UI is not itself a signup restriction: the public publishable key can still be used by external clients if project Auth settings allow signups. Supabase documents that disabling new-user signups allows only existing users to sign in: https://supabase.com/docs/guides/auth/general-configuration.
+
+This project has no accounts yet, and the connected project tools do not expose the current Auth general-settings values. Treat both toggles as unverified until checked in the Dashboard. Do not mark account provisioning ready based only on the membership cap: that cap limits space members, not Auth users.
+
 ## Required Edge Function configuration
 
 Set these in Supabase Dashboard → Edge Functions → Secrets:
