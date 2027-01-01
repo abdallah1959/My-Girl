@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { normalizeInvitePayload, secureEquals } from "./helpers.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-daftarna-bootstrap-secret",
@@ -16,19 +17,6 @@ function jsonResponse(body: Record<string, unknown>, status: number, origin: str
       "Cache-Control": "no-store",
     },
   });
-}
-
-function secureEquals(left: string, right: string) {
-  const a = new TextEncoder().encode(left);
-  const b = new TextEncoder().encode(right);
-  if (a.length !== b.length) return false;
-  let difference = 0;
-  for (let i = 0; i < a.length; i++) difference |= a[i] ^ b[i];
-  return difference === 0;
-}
-
-function isValidEmail(value: string) {
-  return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
 Deno.serve(async (request: Request) => {
@@ -50,22 +38,19 @@ Deno.serve(async (request: Request) => {
     return jsonResponse({ error: "Method not allowed" }, 405, origin, allowedOrigin);
   }
 
-  let payload: { email?: unknown; display_name?: unknown };
+  let payload: unknown;
   try {
     payload = await request.json();
   } catch {
     return jsonResponse({ error: "Invalid JSON body" }, 400, origin, allowedOrigin);
   }
 
-  const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
-  const displayName =
-    typeof payload.display_name === "string" && payload.display_name.trim()
-      ? payload.display_name.trim().slice(0, 80)
-      : email.split("@")[0];
-
-  if (!isValidEmail(email)) {
+  const normalizedPayload = normalizeInvitePayload(payload);
+  if (!normalizedPayload) {
     return jsonResponse({ error: "A valid email address is required" }, 400, origin, allowedOrigin);
   }
+
+  const { email, displayName } = normalizedPayload;
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const publishableKeysRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
