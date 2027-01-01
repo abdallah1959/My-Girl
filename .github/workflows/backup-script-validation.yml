@@ -7,6 +7,8 @@ on:
     paths:
       - "backup/*.ps1"
       - "daftarna/app.js"
+      - "tools/google-drive-poc/*.js"
+      - "tools/google-drive-poc/*.html"
       - "supabase/functions/invite-member/**/*.ts"
       - ".github/workflows/backup-script-validation.yml"
   pull_request:
@@ -57,6 +59,10 @@ jobs:
             Write-Host "PowerShell syntax OK: $($script.Name)"
           }
 
+
+      - name: Check Google Drive POC JavaScript syntax
+        shell: bash
+        run: node --check tools/google-drive-poc/app.js
 
       - name: Set up Deno
         uses: denoland/setup-deno@v2
