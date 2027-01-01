@@ -103,7 +103,7 @@ The two laptops may still be exposed to one fire, theft, flood or electrical eve
 
 ## Current implementation status
 - Supabase project `daftarna` was created in `eu-central-1` and reports `ACTIVE_HEALTHY`.
-- Initial schema migration applied successfully; 14 public tables were verified and RLS is enabled on all of them. A database trigger now enforces a hard maximum of two members per space, including concurrent membership inserts.
+- Initial schema migration applied successfully; public tables have RLS enabled. A database trigger enforces a hard maximum of two members per space, including concurrent membership inserts. The trigger was hardened in a second migration to separate INSERT and UPDATE counting logic. A transactional test accepted two temporary test members, rejected a third, and left zero test users/members afterward.
 - One shared space row exists; no user accounts have been invited or attached yet. Authenticated account provisioning/invitations still require a trusted admin path; no public client-side invite or service-role secret has been added.
 - 19 foreign-key indexes were added after the initial schema.
 - Ownership and admin-only mutation policies were hardened in a follow-up migration: ordinary members can now update/delete only records they created; a space admin may manage all records. Capsule reads remain gated by release time.
@@ -111,7 +111,8 @@ The two laptops may still be exposed to one fire, theft, flood or electrical eve
 - Cloudflare R2 is not activated. Its current activation flow requires a billing profile/payment method and usage-based billing, so it remains excluded unless a genuinely zero-charge activation with no possible overage is proven.
 - Supabase Free Storage limit is 50 MB per file; it does not meet the approved 250 MB per-video target.
 - Google Drive and Dropbox have been evaluated at the documentation level only. Dropbox connection is being offered for the storage proof of concept, but no provider token, media bucket, or private playback endpoint has been configured.
-- The development branch now contains the Arabic login shell, member-gated section navigation, and initial create forms for memories, messages, albums, love notes, promises, wishes and special dates. Questions and capsules remain read-only until their answer and encryption flows are implemented. The existing GitHub Pages site and default branch have not been changed.
+- The development branch now contains the Arabic login shell, member-gated section navigation, and initial create forms for memories, messages, albums, love notes, promises, wishes and special dates.
+- Local encrypted backup tooling now includes a Restic PowerShell wrapper and a Supabase CLI export wrapper. The Supabase wrapper exports roles/schema/data, creates SHA-256 checksums, backs the temporary dump into the encrypted Restic repository, and removes temporary plaintext only after successful repository checks. Neither script has been run on the owner's laptop yet; Windows execution and restore testing remain required. Questions and capsules remain read-only until their answer and encryption flows are implemented. The existing GitHub Pages site and default branch have not been changed.
 
 ## Current blockers / owner decisions
 - Confirm whether Dropbox Basic's 2 GB total capacity is acceptable for the media library, pending a private-streaming proof of concept. If not, retain 250 MB only if another truly free, no-card provider passes the same tests.
