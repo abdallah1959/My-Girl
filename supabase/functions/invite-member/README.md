@@ -73,7 +73,7 @@ Run the pure helper tests without project credentials or network access:
 
     deno test supabase/functions/invite-member/helpers_test.ts
 
-The tests cover email normalization, display-name fallback and length limits, malformed payload rejection, and exact bootstrap-secret comparison. The function itself can be type-checked with:
+The tests cover email normalization, display-name fallback and length limits, malformed payload rejection, exact bootstrap-secret comparison, and strict Bearer-token parsing. The function passes the request's access token explicitly to `auth.getUser(accessToken)` before checking the administrator membership. The function itself can be type-checked with:
 
     deno check supabase/functions/invite-member/index.ts
 
