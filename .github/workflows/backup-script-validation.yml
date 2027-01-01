@@ -7,6 +7,7 @@ on:
     paths:
       - "backup/*.ps1"
       - "daftarna/app.js"
+      - "supabase/functions/invite-member/**/*.ts"
       - ".github/workflows/backup-script-validation.yml"
   pull_request:
     paths:
@@ -54,6 +55,15 @@ jobs:
             Write-Host "PowerShell syntax OK: $($script.Name)"
           }
 
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check invitation Edge Function
+        shell: bash
+        run: deno check supabase/functions/invite-member/index.ts
 
       - name: Check Daftarna frontend JavaScript syntax (ES module)
         shell: pwsh
