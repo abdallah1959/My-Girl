@@ -794,7 +794,28 @@
       return;
     }
     let bannerTimer = 0;
-    let activeLyricIndex = -1;
+    let activeLyricIndex = -2;
+    let lyricSwapTimer = 0;
+    const lyricTimeline = [
+      { time: 24, end: 31, text: 'في ليلة دعيت وقولت يارب عوضني بحد امين' },
+      { time: 31, end: 38, text: 'يقدر معنى كلمة حب ويسعدني وقولت امين' },
+      { time: 38, end: 44, text: 'وبعتك ربنا ليا تبدل كل حزن بفرح' },
+      { time: 44, end: 50, text: 'بعتلي امان وحنية وقلب ابيض مالوش في الجرح' },
+      { time: 50, end: 59, text: 'وشوفت معاك حياة تانية وحبيت جنبك الدنيا' },
+      { time: 59, end: 70, text: 'وبدعي كثير تعيش ليا ويبعد عنا شر العين' },
+      { time: 70, end: 79, text: 'وشوفت معاك حياة تانية وحبيت جنبك الدنيا' },
+      { time: 79, end: 88, text: 'وبدعي كثير تعيش ليا ويبعد عنا شر العين' },
+      { time: 112, end: 119, text: 'انا مبسوطة اني معاك ومين في الدنيا زيك مين' },
+      { time: 119, end: 126, text: 'ولو ركزت وانا شايفاك هاتلقي عينيا مبتسمين' },
+      { time: 126, end: 131, text: 'كلامك ليا بسرح فيه وزي الطفلة بفرح بيه' },
+      { time: 131, end: 139, text: 'مافيش غيرك خطف قلبي وجنبك عشت احلى سنين' },
+      { time: 139, end: 148, text: 'وشوفت معاك حياة تانية وحبيت جنبك الدنيا' },
+      { time: 148, end: 159, text: 'وبدعي كثير تعيش ليا ويبعد عنا شر العين' },
+      { time: 159, end: 168, text: 'وشوفت معاك حياة تانية وحبيت جنبك الدنيا' },
+      { time: 168, end: 177, text: 'وبدعي كثير تعيش ليا ويبعد عنا شر العين' },
+      { time: 188, end: 197, text: 'وشوفت معاك حياة تانية وحبيت جنبك الدنيا' },
+      { time: 197, end: 207, text: 'وبدعي كثير تعيش ليا ويبعد عنا شر العين' }
+    ];
     const format = seconds => {
       if (!Number.isFinite(seconds)) return '0:00';
       const safe = Math.max(0, Math.floor(seconds));
@@ -807,31 +828,55 @@
       bannerTimer = window.setTimeout(() => floating.classList.remove('show-banner'), 3600);
     };
     const updateLyrics = time => {
-      const lines = story && Array.isArray(story.lyrics) ? story.lyrics : [];
-      if (!lines.length || !lyricCurrent) return;
-      if (time < lines[0].time) {
-        activeLyricIndex = -1;
-        lyricCurrent.textContent = 'خلي الأغنية تبدأ… والكلمات هتيجي في معادها';
-        if (lyricNext) lyricNext.textContent = lines[0].text;
-        if (lyricProgress) lyricProgress.style.width = '0%';
-        return;
+      if (!lyricCurrent) return;
+      // The lyric is active only during its own phrase window. All other
+      // intervals are instrumental and use a music mark, never stale words.
+      let index = -1;
+      for (let i = 0; i < lyricTimeline.length; i++) {
+        const line = lyricTimeline[i];
+        if (time >= line.time && time < line.end) {
+          index = i;
+          break;
+        }
       }
-      let index = 0;
-      for (let i = 0; i < lines.length; i++) {
-        if (time >= lines[i].time) index = i;
-        else break;
-      }
+
       if (index !== activeLyricIndex) {
         activeLyricIndex = index;
-        lyricCurrent.classList.remove('lyric-enter');
-        lyricCurrent.textContent = lines[index].text;
-        requestAnimationFrame(() => lyricCurrent.classList.add('lyric-enter'));
-        if (lyricNext) lyricNext.textContent = lines[index + 1]?.text || 'آخر لحن في الأغنية';
+        clearTimeout(lyricSwapTimer);
+        lyricCurrent.classList.remove('is-visible');
+        if (lyricProgress) lyricProgress.style.width = '0%';
+
+        lyricSwapTimer = window.setTimeout(() => {
+          // Ignore a delayed transition if the user scrubbed to another phrase.
+          if (index !== activeLyricIndex) return;
+
+          if (index >= 0) {
+            lyricCurrent.textContent = lyricTimeline[index].text;
+            lyricCurrent.classList.remove('is-instrumental');
+            if (lyricNext) {
+              const nextLine = lyricTimeline[index + 1];
+              lyricNext.textContent = nextLine
+                ? '♫'
+                : 'موسيقى فقط';
+            }
+          } else {
+            lyricCurrent.textContent = '♫';
+            lyricCurrent.classList.add('is-instrumental');
+            if (lyricNext) lyricNext.textContent = 'موسيقى فقط';
+          }
+          requestAnimationFrame(() => {
+            if (index === activeLyricIndex) lyricCurrent.classList.add('is-visible');
+          });
+        }, reducedMotion ? 0 : 260);
       }
-      const lyricStart = lines[index].time;
-      const lyricEnd = lines[index + 1]?.time ?? Math.max(audio.duration || 226, lyricStart + 1);
-      const percentage = Math.max(0, Math.min(100, ((time - lyricStart) / Math.max(1, lyricEnd - lyricStart)) * 100));
-      if (lyricProgress) lyricProgress.style.width = percentage + '%';
+
+      if (index >= 0 && lyricProgress) {
+        const line = lyricTimeline[index];
+        const percentage = Math.max(0, Math.min(100,
+          ((time - line.time) / Math.max(0.1, line.end - line.time)) * 100
+        ));
+        lyricProgress.style.width = percentage + '%';
+      }
     };
     const updatePlayState = () => {
       const playing = !audio.paused;
