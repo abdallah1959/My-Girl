@@ -107,7 +107,8 @@ The two laptops may still be exposed to one fire, theft, flood or electrical eve
 - One shared space row exists; no user accounts have been invited or attached yet. Authenticated account provisioning/invitations still require a trusted admin path; no public client-side invite or service-role secret has been added.
 - 19 foreign-key indexes were added after the initial schema.
 - Ownership and admin-only mutation policies were hardened in a follow-up migration: ordinary members can now update/delete only records they created; a space admin may manage all records. Capsule reads remain gated by release time.
-- Supabase security advisor currently reports no security lint findings. Runtime isolation still needs a real two-user and third-user test once accounts exist.
+- Supabase security checks currently report no security lint findings. The project also has two informational unused-index notices because the new tables have not had real application traffic; no index was removed.
+- The live migration history contains six applied versions, but the GitHub migration folder currently has SQL files for only the latest three. See supabase/migrations/README.md. Do not run Supabase db push or treat the folder as a complete rebuild source until the missing initial schema, index and ownership-policy migrations are recovered and reconciled.
 - Cloudflare R2 is not activated. Its current activation flow requires a billing profile/payment method and usage-based billing, so it remains excluded unless a genuinely zero-charge activation with no possible overage is proven.
 - Supabase Free Storage limit is 50 MB per file; it does not meet the approved 250 MB per-video target.
 - Google Drive and Dropbox have been evaluated at the documentation level only. Dropbox connection is being offered for the storage proof of concept, but no provider token, media bucket, or private playback endpoint has been configured.
