@@ -54,7 +54,7 @@ jobs:
           }
 
 
-      - name: Check Daftarna frontend JavaScript syntax
+      - name: Check Daftarna frontend JavaScript syntax (ES module)
         shell: pwsh
         run: |
           pwsh -NoProfile -File "backup/test-frontend-syntax.ps1"
