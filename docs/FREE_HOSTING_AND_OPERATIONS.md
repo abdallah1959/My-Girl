@@ -45,6 +45,40 @@ Target: two invited accounts, private shared space, and zero recurring spend. A 
 - Test restore to a separate test project/local environment before relying on backups.
 - Supabase Free does not include managed automatic backups; schedule owner-visible exports and reminders rather than promising silent cloud backups.
 
+
+## Eight-year archive strategy (2027–2035)
+
+The owner’s priority is recoverability of irreplaceable memories, not just headline free capacity. No cloud provider can guarantee a free plan, account, or quota for eight years. Treat cloud storage as replaceable destinations and keep independent verified copies.
+
+### Current candidate assessment (January 1, 2027)
+
+- TeraBox Basic advertises 1,024 GB as **limited-time** free capacity. The current plan comparison also lists a 4 GB per-file upload cap, a 10-day deleted-file recovery window, a 200 MB encrypted-space allowance, and 480p playback on the free tier. It may be tested as a temporary extra copy, but it must not be the only copy or the canonical private archive.
+- Oracle Cloud Always Free includes 20 GB combined Object Storage after the Free Trial ends, with up to 50,000 API requests per month. Oracle requires a payment card for identity verification and says periodic authorization holds may occur; those are described as temporary, not charges. Oracle also says accounts idle for 30 days or more may be considered abandoned and become eligible for suspension or termination. This makes it a poor unattended eight-year archive. Never upgrade the account or enable billable resources.
+- Google personal accounts include 15 GB shared across Drive, Gmail and Photos. Google may delete a personal account and data after two years of inactivity. Schedule periodic real account activity and exports, but do not rely on this as the sole copy.
+- Koofr Basic provides 10 GB. Its help center says accounts with no login for two years receive warning emails and may then be permanently deleted. It also reserves the right to restrict multiple free/basic accounts.
+- Proton Free accounts must be used at least once every two years; the provider says an account inactive for more than 24 months could be deleted. Its 5 GB free tier is suitable only for a small critical subset.
+- Dropbox Basic has 2 GB and may close/delete accounts it considers inactive. Its current help page defines activity using logins or file activity during the previous 12 months.
+- These quotas are not additive unless each service permits the intended use and the data is actually duplicated there. Do not create multiple accounts to evade one provider’s limits.
+
+### Practical copy layout
+
+1. Working originals: the application’s approved private storage once selected and tested.
+2. Encrypted Restic repository on the currently available laptop.
+3. A verified copy of that repository on the old laptop once it is available. Keep the old and new repositories until a restore test passes.
+4. A separate off-site cloud copy only after a provider passes the privacy, quota, inactivity, upload, download and restore tests. TeraBox may be an extra temporary copy, not the foundation.
+5. Keep database exports, media files, a manifest/checksums, and the schema/migration history in the recovery set. Do not put any of them in this public GitHub repository.
+
+The two laptops may still be exposed to one fire, theft, flood or electrical event if they are stored together. A genuinely independent off-site copy remains necessary for stronger protection; if no free provider can hold the whole archive, keep the most irreplaceable subset in multiple verified cloud destinations and the complete archive on local devices.
+
+### Operating rules
+
+- Create a snapshot after each meaningful batch of new memories and at least monthly while the archive is changing.
+- Run a full Restic read-data check periodically and after copying the repository to another device.
+- Perform a restore drill at least every three months. Open restored photos/videos and confirm database exports can be read.
+- Keep the Restic password outside all repository copies, in a password manager and a separate offline recovery record. Losing the password makes the encrypted repository unrecoverable.
+- Never auto-delete old snapshots until a written retention policy exists and at least two independent current copies plus a verified restore have been confirmed.
+- No service may be activated if it creates an automatic paid conversion, usage-based billing risk, or recurring charge. A card may only be used for no-charge verification after any temporary authorization hold and account restrictions are understood and expressly accepted.
+
 ## Quota and cost guardrails
 - Track database size, egress, media storage and operation counts.
 - Warn at 70% and 85% of conservative application caps.
