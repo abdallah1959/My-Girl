@@ -143,7 +143,7 @@ function renderComposer(section) {
   const panel = document.querySelector(".content-panel");
   panel.insertBefore(form, list);
 }
-\n
+
 async function loadQuestions() {
   const { data: userResult, error: userError } = await supabase.auth.getUser();
   if (userError || !userResult?.user) {
