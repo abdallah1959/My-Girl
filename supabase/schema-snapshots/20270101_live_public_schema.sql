@@ -166,6 +166,7 @@ CREATE INDEX promises_space_id_idx ON public.promises USING btree (space_id);
 CREATE INDEX question_answers_space_id_idx ON public.question_answers USING btree (space_id);
 CREATE INDEX question_answers_user_id_idx ON public.question_answers USING btree (user_id);
 CREATE INDEX question_answers_user_idx ON public.question_answers USING btree (question_id, user_id);
+CREATE INDEX question_answers_question_space_idx ON public.question_answers USING btree (question_id, space_id);
 CREATE INDEX questions_created_by_idx ON public.questions USING btree (created_by);
 CREATE INDEX questions_space_id_idx ON public.questions USING btree (space_id);
 CREATE INDEX special_dates_created_by_idx ON public.special_dates USING btree (created_by);
