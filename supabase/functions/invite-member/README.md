@@ -61,6 +61,18 @@ Replace the project ref and publishable key locally. Never send the real bootstr
 
 After the first invited user accepts the email and sets a password, the invitation UI can call the same function using the logged-in administrator's Supabase session. No bootstrap header is sent. Only the current space admin can invite, and the database trigger rejects any third member.
 
+## Local validation
+
+Run the pure helper tests without project credentials or network access:
+
+    deno test supabase/functions/invite-member/helpers_test.ts
+
+The tests cover email normalization, display-name fallback and length limits, malformed payload rejection, and exact bootstrap-secret comparison. The function itself can be type-checked with:
+
+    deno check supabase/functions/invite-member/index.ts
+
+GitHub Actions runs both checks on Windows and Ubuntu for relevant branch pushes and pull requests.
+
 ## Important
 
 - No invitation has been sent and no account has been created by adding this source file.
