@@ -93,7 +93,7 @@ if ($Action -eq "Create") {
         file_count = $files.Count
         total_bytes = $totalBytes
         algorithm = "SHA-256"
-        files = @($files)
+        files = $files.ToArray()
     }
 
     $json = $manifest | ConvertTo-Json -Depth 8
