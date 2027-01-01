@@ -28,5 +28,6 @@
 
 .admin-invite-form{margin:16px 0 0;background:#fbf7ef}
 .admin-invite-form input:disabled{opacity:.58;cursor:not-allowed;background:#f2eee6}
+.admin-invite-form input[type=email]{direction:ltr;text-align:left}
 .admin-invite-form .primary-button:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .admin-invite-form .admin-note{margin:2px 0 0}
