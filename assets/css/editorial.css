@@ -965,3 +965,43 @@ body:not(.is-locked) .promise-button[data-complete="true"]>b{
     transform:none!important;
   }
 }
+
+
+/* Apple-style emoji rendering with native fallback on non-Apple devices */
+.apple-emoji,
+.date-countdown-today .apple-emoji{
+  display:inline-block;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif!important;
+  font-variant-emoji:emoji;
+  line-height:1;
+  vertical-align:-.12em;
+  unicode-bidi:isolate;
+}
+.date-countdown-today{
+  display:inline-flex;
+  flex-direction:row;
+  direction:ltr;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  white-space:nowrap;
+  unicode-bidi:isolate;
+}
+.date-countdown-today .date-today-heart{
+  order:0;
+  font-size:.9em;
+  vertical-align:middle;
+}
+.date-countdown-today .date-today-label{
+  order:1;
+  color:var(--wine)!important;
+  font-family:"Aref Ruqaa","Noto Naskh Arabic",serif!important;
+  font-size:25px;
+  font-weight:700;
+  line-height:1.5;
+  letter-spacing:0;
+}
+@media(max-width:680px){
+  .date-countdown-today{gap:8px}
+  .date-countdown-today .date-today-label{font-size:23px}
+}

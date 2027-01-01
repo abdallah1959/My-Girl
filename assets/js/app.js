@@ -186,7 +186,77 @@
   }
   function birthdayCountdown(element, month, day) {
     const target = nextAnnualDate(month, day);
-    element.textContent = target.today ? 'النهارده ❤️' : compactCountdown(target.timestamp - Date.now());
+    if (target.today) {
+      const today = document.createElement('span');
+      today.className = 'date-countdown-today';
+      today.dir = 'ltr';
+
+      const heart = document.createElement('span');
+      heart.className = 'apple-emoji date-today-heart';
+      heart.textContent = '❤️';
+      heart.setAttribute('aria-hidden', 'true');
+
+      const label = document.createElement('span');
+      label.className = 'date-today-label';
+      label.textContent = 'النهارده';
+
+      today.append(heart, label);
+      element.replaceChildren(today);
+    } else {
+      element.textContent = compactCountdown(target.timestamp - Date.now());
+    }
+  }
+
+  // Use the native Apple emoji font on Apple devices and the closest system
+  // emoji font elsewhere, including text inserted later by the interactive UI.
+  function initAppleEmojiRendering(root) {
+    const emojiPattern = /(?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic}(?:\\uFE0F|\\uFE0E)?)(?:\\u200D(?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic})(?:\\uFE0F|\\uFE0E)?)*|\\p{Regional_Indicator}{2}|[#*0-9]\\uFE0F?\\u20E3/gu;
+    const wrapNode = node => {
+      if (!node || node.nodeType !== Node.TEXT_NODE || !node.parentElement) return;
+      if (node.parentElement.closest('script,style,textarea,input,svg,.apple-emoji')) return;
+      const value = node.nodeValue || '';
+      const matcher = new RegExp(emojiPattern.source, 'gu');
+      if (!matcher.test(value)) return;
+      matcher.lastIndex = 0;
+
+      const fragment = document.createDocumentFragment();
+      let cursor = 0;
+      let match;
+      while ((match = matcher.exec(value))) {
+        if (match.index > cursor) fragment.append(document.createTextNode(value.slice(cursor, match.index)));
+        const emoji = document.createElement('span');
+        emoji.className = 'apple-emoji';
+        emoji.textContent = match[0];
+        emoji.setAttribute('aria-hidden', 'true');
+        fragment.append(emoji);
+        cursor = match.index + match[0].length;
+      }
+      if (cursor < value.length) fragment.append(document.createTextNode(value.slice(cursor)));
+      node.parentNode.replaceChild(fragment, node);
+    };
+
+    const scan = target => {
+      if (!target) return;
+      if (target.nodeType === Node.TEXT_NODE) {
+        wrapNode(target);
+        return;
+      }
+      if (target.nodeType === Node.ELEMENT_NODE && target.matches('.apple-emoji,script,style,textarea,input,svg')) return;
+      const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+      let node;
+      const textNodes = [];
+      while ((node = walker.nextNode())) textNodes.push(node);
+      textNodes.forEach(wrapNode);
+    };
+
+    scan(root);
+    if (!document.body.__appleEmojiObserver) {
+      const observer = new MutationObserver(records => {
+        records.forEach(record => record.addedNodes.forEach(scan));
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      document.body.__appleEmojiObserver = observer;
+    }
   }
 
   function showToast(message) {
@@ -1251,6 +1321,7 @@
     });
   }
   document.addEventListener('DOMContentLoaded', () => {
+    initAppleEmojiRendering(document.body);
     initStars();
     initAudio();
     initOpening();
