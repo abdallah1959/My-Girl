@@ -18,3 +18,5 @@ The repository currently contains source SQL files for only the last three versi
 Next reconciliation step: use the documented Supabase CLI dump on the owner's Windows laptop to export the current schema, compare it with the applied migration history, recover or reconstruct the missing migration files, and then validate a clean local rebuild before allowing schema pushes.
 
 The remote migration list is the source of truth for applied version IDs. Keep future local migration filenames aligned to the exact version IDs returned by Supabase.
+
+A separate current-state reference snapshot is available at ../schema-snapshots/20270101_live_public_schema.sql. It helps inspect the latest application schema but does not recreate the historical migrations or replace a Supabase database dump. It is intentionally outside this migration folder.
