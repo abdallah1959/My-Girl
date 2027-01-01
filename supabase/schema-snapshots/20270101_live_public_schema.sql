@@ -315,3 +315,6 @@ CREATE POLICY "members can create own wishes" ON public.wishes FOR INSERT TO aut
 CREATE POLICY "members can read wishes" ON public.wishes FOR SELECT TO authenticated USING (private.is_space_member(space_id));
 CREATE POLICY "owners or admins can delete wishes" ON public.wishes FOR DELETE TO authenticated USING ((private.is_space_member(space_id) AND ((created_by = ( SELECT auth.uid() AS uid)) OR private.is_space_admin(space_id))));
 CREATE POLICY "owners or admins can update wishes" ON public.wishes FOR UPDATE TO authenticated USING ((private.is_space_member(space_id) AND ((created_by = ( SELECT auth.uid() AS uid)) OR private.is_space_admin(space_id)))) WITH CHECK ((private.is_space_member(space_id) AND ((created_by = ( SELECT auth.uid() AS uid)) OR private.is_space_admin(space_id))));
+
+-- One administrator maximum per space.
+CREATE UNIQUE INDEX IF NOT EXISTS space_members_one_admin_per_space ON public.space_members USING btree (space_id) WHERE (role = 'admin');
