@@ -14,6 +14,7 @@ const authMessage = $("auth-message");
 const busy = $("busy");
 const list = $("content-list");
 let currentSpaceId = null;
+let loginSubmissionActive = false;
 
 const sections = {
   memories: { title: "الذكريات", eyebrow: "OUR MEMORIES", table: "memories", fields: ["title", "body"], date: "happened_at", form: [{key:"title",label:"عنوان الذكرى"},{key:"body",label:"احكيلنا عنها",area:true},{key:"happened_at",label:"تاريخ الذكرى",type:"date"}] },
@@ -32,9 +33,17 @@ function setMessage(message, success = false) {
   authMessage.textContent = message;
   authMessage.classList.toggle("success", success);
 }
+function clearPrivateView() {
+  currentSpaceId = null;
+  list.replaceChildren();
+  document.getElementById("composer")?.remove();
+  $("welcome-user").textContent = "";
+}
+
 function showAuth(message = "") {
   appView.hidden = true;
   authView.hidden = false;
+  clearPrivateView();
   setBusy(false);
   if (message) setMessage(message);
 }
@@ -542,15 +551,18 @@ async function loadSection(key) {
 $("login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   setBusy(true); setMessage("");
+  loginSubmissionActive = true;
   const email = $("email").value.trim();
   const password = $("password").value;
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
+    loginSubmissionActive = false;
     setBusy(false);
     setMessage("البريد الإلكتروني أو كلمة المرور غير صحيحة، أو الحساب لم يتم تفعيله.");
     return;
   }
   await showApp(data.user);
+  loginSubmissionActive = false;
 });
 $("toggle-password").addEventListener("click", () => {
   const field = $("password");
@@ -567,7 +579,14 @@ $("forgot-password").addEventListener("click", async () => {
   setMessage(error ? "مش قادرين نبعت رابط الاستعادة دلوقتي." : "لو البريد مسجل، هيوصلك رابط إعادة تعيين كلمة المرور.", !error);
 });
 $("logout").addEventListener("click", async () => {
-  setBusy(true); await supabase.auth.signOut(); currentSpaceId = null; showAuth();
+  setBusy(true);
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    console.error(error);
+    setBusy(false);
+    return;
+  }
+  showAuth();
 });
 $("tabs").addEventListener("click", async (event) => {
   const tab = event.target.closest("[data-tab]");
@@ -582,8 +601,12 @@ $("tabs").addEventListener("click", async (event) => {
   await loadSection(tab.dataset.tab);
 });
 supabase.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_IN" && session?.user && authView.hidden === false) {
-    queueMicrotask(() => showApp(session.user));
+  if (!loginSubmissionActive && event === "SIGNED_IN" && session?.user && authView.hidden === false) {
+    queueMicrotask(() => {
+      if (!loginSubmissionActive && authView.hidden === false) {
+        showApp(session.user);
+      }
+    });
   }
 });
 const { data: sessionData } = await supabase.auth.getSession();
