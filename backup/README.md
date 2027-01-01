@@ -81,3 +81,53 @@ Do not copy a repository while Restic is actively writing to it.
 - Keep the password separate from the repository and all cloud copies.
 - Do not put private media, backup repositories, database dumps, passwords, OAuth tokens, or provider secrets in the public GitHub repository.
 - A single laptop is not a safe 8-year archive by itself. The long-term design still needs independently stored copies and routine restore tests.
+
+
+---
+
+# Daftarna Supabase database export
+
+This helper exports the Daftarna Supabase database and immediately puts the export into an already initialized encrypted Restic repository. It does not upload the export to a cloud provider.
+
+## Sensitive data warning
+
+Supabase's current migration/restore documentation warns that the data dump can include Auth password hashes, MFA factor secrets, and active refresh tokens. Treat the export as highly sensitive.
+
+- Run this only on a trusted personal Windows laptop.
+- Use a BitLocker/device-encrypted drive for the temporary work folder.
+- Never send the database connection string or database password in ChatGPT, email, GitHub, or a public issue.
+- The connection string is entered through a hidden PowerShell prompt. The CLI still receives it as a process argument briefly while running; do not run this on a shared or untrusted device.
+- The script removes the temporary plaintext export only after the encrypted Restic backup and repository check succeed. On failure, it leaves the temporary export so you can retry; the error message identifies the folder. Keep that folder on an encrypted drive and remove it after recovery.
+- Deleting temporary files is not a certified secure erase, especially on SSDs. Full-disk encryption is important.
+
+## Prerequisites
+
+1. An initialized Restic repository. Create one first with the local backup script using a small test folder.
+2. Supabase CLI installed from https://supabase.com/docs/guides/local-development/cli/getting-started.
+3. Docker Desktop installed and running. The current Supabase database dump command uses Docker to run the database dump tooling.
+4. A dedicated temporary work directory on a BitLocker/device-encrypted volume.
+5. The database password and connection string for the Daftarna project, copied from the Supabase Dashboard Connect panel. Use the direct connection or Session Pooler string as appropriate.
+
+## Run
+
+Open PowerShell in the folder containing the script:
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File .\daftarna-supabase-backup.ps1 -RepositoryPath "D:\Daftarna-Backup" -WorkRoot "C:\Daftarna-Work"
+~~~
+
+The script prompts for the database connection string and Restic password with hidden input. It exports roles, schema, and data as separate SQL files, writes a SHA-256 manifest, backs the temporary folder into Restic, checks the repository, and then removes the temporary plaintext files after success.
+
+The database dump can include account credentials and session data. Keep the Restic password outside both the repository and any cloud copies.
+
+## What is included and what is not
+
+- The Supabase CLI applies Supabase-specific filtering and exports roles, project schema, and data.
+- The data dump may include Supabase Auth records such as password hashes, MFA factors, and refresh-token records.
+- Object bytes stored in external media providers are not part of this database dump. Download and back up those files separately.
+- Supabase-managed service configuration (for example provider settings, secrets, functions, and some Auth/Storage settings) may need separate backup or reconfiguration. Follow the current official Supabase restore documentation.
+- This script does not restore anything. Always test restoration in an isolated project/local environment before relying on it.
+
+Official references:
+- https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore
+- https://supabase.com/docs/guides/self-hosting/restore-from-platform
