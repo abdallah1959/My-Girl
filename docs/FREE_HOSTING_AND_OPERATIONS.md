@@ -103,7 +103,7 @@ The two laptops may still be exposed to one fire, theft, flood or electrical eve
 
 ## Current implementation status
 - Supabase project `daftarna` was created in `eu-central-1` and reports `ACTIVE_HEALTHY`.
-- Initial schema migration applied successfully; public tables have RLS enabled. A database trigger enforces a hard maximum of two members per space, including concurrent membership inserts. The trigger was hardened in a second migration to separate INSERT and UPDATE counting logic. A transactional test accepted two temporary test members, rejected a third, and left zero test users/members afterward.
+- Initial schema migration applied successfully; public tables have RLS enabled. A database trigger enforces a hard maximum of two members per space, including concurrent membership inserts. The trigger was hardened in a second migration to separate INSERT and UPDATE counting logic. Transactional tests accepted two temporary test members and rejected a third; a second test also rejected moving an existing member into a full space. Both tests cleaned up their temporary users/spaces and left the original one space with zero users/members.
 - One shared space row exists; no user accounts have been invited or attached yet. Authenticated account provisioning/invitations still require a trusted admin path; no public client-side invite or service-role secret has been added.
 - 19 foreign-key indexes were added after the initial schema.
 - Ownership and admin-only mutation policies were hardened in a follow-up migration: ordinary members can now update/delete only records they created; a space admin may manage all records. Capsule reads remain gated by release time.
