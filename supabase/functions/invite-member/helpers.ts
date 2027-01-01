@@ -50,6 +50,6 @@ export function extractBearerToken(authorization: string | null): string | null 
     return null;
   }
 
-  const match = authorization.match(/^Bearer\\s+(\\S+)$/i);
+  const match = authorization.match(/^Bearer\s+(\S+)$/i);
   return match?.[1] ?? null;
 }
