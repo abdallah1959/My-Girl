@@ -66,15 +66,15 @@ Target: two invited accounts, private shared space, zero recurring spend and no 
 
 ## Current implementation status
 - Supabase project `daftarna` was created in `eu-central-1` and reports `ACTIVE_HEALTHY`.
-- Initial schema migration applied successfully; 14 public tables were verified and RLS is enabled on all of them.
-- One shared space row exists; no user accounts have been invited or attached yet.
+- Initial schema migration applied successfully; 14 public tables were verified and RLS is enabled on all of them. A database trigger now enforces a hard maximum of two members per space, including concurrent membership inserts.
+- One shared space row exists; no user accounts have been invited or attached yet. Authenticated account provisioning/invitations still require a trusted admin path; no public client-side invite or service-role secret has been added.
 - 19 foreign-key indexes were added after the initial schema.
 - Ownership and admin-only mutation policies were hardened in a follow-up migration: ordinary members can now update/delete only records they created; a space admin may manage all records. Capsule reads remain gated by release time.
 - Supabase security advisor currently reports no security lint findings. Runtime isolation still needs a real two-user and third-user test once accounts exist.
 - Cloudflare R2 is not activated and will not be activated under the zero-cost rule.
 - Supabase Free Storage limit is 50 MB per file; it does not meet the approved 250 MB per-video target.
-- Google Drive and Dropbox have been evaluated at the documentation level only. No OAuth app, provider token, media bucket, or private playback endpoint has been configured.
-- The existing GitHub Pages site and default branch have not been changed.
+- Google Drive and Dropbox have been evaluated at the documentation level only. Dropbox connection is being offered for the storage proof of concept, but no provider token, media bucket, or private playback endpoint has been configured.
+- The development branch now contains the Arabic login shell, member-gated section navigation, and initial create forms for memories, messages, albums, love notes, promises, wishes and special dates. Questions and capsules remain read-only until their answer and encryption flows are implemented. The existing GitHub Pages site and default branch have not been changed.
 
 ## Current blockers / owner decisions
 - Confirm whether Dropbox Basic's 2 GB total capacity is acceptable for the media library, pending a private-streaming proof of concept. If not, retain 250 MB only if another truly free, no-card provider passes the same tests.
