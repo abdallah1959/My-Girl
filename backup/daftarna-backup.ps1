@@ -177,6 +177,9 @@ try {
                 $RestorePath = Read-Host "Enter a NEW empty folder for the restored files"
             }
             $RestorePath = [System.IO.Path]::GetFullPath($RestorePath)
+            if (Test-PathsOverlap -A $RepositoryPath -B $RestorePath) {
+                throw "RestorePath and RepositoryPath must be separate folders."
+            }
             if (Test-Path -LiteralPath $RestorePath) {
                 $restoreItems = @(Get-ChildItem -LiteralPath $RestorePath -Force)
                 if ($restoreItems.Count -gt 0) {
