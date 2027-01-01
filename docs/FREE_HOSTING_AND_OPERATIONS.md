@@ -119,5 +119,6 @@ The two laptops may still be exposed to one fire, theft, flood or electrical eve
 
 ## Current blockers / owner decisions
 - Confirm whether Dropbox Basic's 2 GB total capacity is acceptable for the media library, pending a private-streaming proof of concept. If not, retain 250 MB only if another truly free, no-card provider passes the same tests.
+- In Supabase Dashboard → Authentication → Settings → General, verify `Allow new users to sign up` and `Allow anonymous sign-ins` are OFF before deployment. The connected project tooling does not expose these current Auth settings, so they remain unverified. See the invite-member README preflight checklist.
 - Confirm the two account email addresses before invitations; never commit them to this public repository.
 - Provider OAuth app credentials and refresh tokens must be entered only into server-side secret storage, never sent in chat or committed to Git.
