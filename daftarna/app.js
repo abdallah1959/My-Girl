@@ -143,7 +143,159 @@ function renderComposer(section) {
   const panel = document.querySelector(".content-panel");
   panel.insertBefore(form, list);
 }
-\nasync function loadSection(key) {
+\n
+async function loadQuestions() {
+  const { data: userResult, error: userError } = await supabase.auth.getUser();
+  if (userError || !userResult?.user) {
+    const failed = document.createElement("div");
+    failed.className = "empty-state";
+    failed.textContent = "سجل دخولك مرة تانية علشان نعرض إجاباتك الخاصة.";
+    list.replaceChildren(failed);
+    return;
+  }
+
+  const user = userResult.user;
+  const [questionResult, answerResult] = await Promise.all([
+    supabase.from("questions")
+      .select("id, space_id, prompt, options, created_at")
+      .eq("space_id", currentSpaceId)
+      .order("created_at", { ascending: false })
+      .limit(60),
+    supabase.from("question_answers")
+      .select("question_id, answer, updated_at")
+      .eq("space_id", currentSpaceId)
+      .eq("user_id", user.id)
+  ]);
+
+  if (questionResult.error || answerResult.error) {
+    console.error(questionResult.error || answerResult.error);
+    const failed = document.createElement("div");
+    failed.className = "empty-state";
+    failed.textContent = "مش قادرين نحمّل الأسئلة وإجاباتك دلوقتي.";
+    list.replaceChildren(failed);
+    return;
+  }
+
+  const answersByQuestion = new Map(
+    (answerResult.data || []).map((item) => [item.question_id, item])
+  );
+
+  if (!questionResult.data?.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = "لسه مفيش أسئلة هنا. أول سؤال هيبدأ الحكاية.";
+    list.replaceChildren(empty);
+    return;
+  }
+
+  const cards = questionResult.data.map((question) => {
+    const card = document.createElement("article");
+    card.className = "item-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = question.prompt || "سؤال من دفترنا";
+    card.append(heading);
+
+    const saved = answersByQuestion.get(question.id);
+    const savedValue = saved?.answer && typeof saved.answer === "object"
+      ? String(saved.answer.text ?? "")
+      : (typeof saved?.answer === "string" ? saved.answer : "");
+
+    const form = document.createElement("form");
+    form.className = "composer question-answer-form";
+
+    const label = document.createElement("label");
+    label.textContent = "إجابتك الخاصة";
+
+    const rawOptions = question.options;
+    const options = Array.isArray(rawOptions)
+      ? rawOptions
+      : (Array.isArray(rawOptions?.choices) ? rawOptions.choices : []);
+
+    let control;
+    if (options.length > 0) {
+      control = document.createElement("select");
+      control.required = true;
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "اختار إجابتك";
+      placeholder.disabled = true;
+      placeholder.selected = !savedValue;
+      control.append(placeholder);
+
+      for (const option of options) {
+        const value = typeof option === "string"
+          ? option
+          : String(option?.value ?? option?.label ?? "");
+        const caption = typeof option === "string"
+          ? option
+          : String(option?.label ?? option?.value ?? "");
+        if (!value) continue;
+        const item = document.createElement("option");
+        item.value = value;
+        item.textContent = caption;
+        control.append(item);
+      }
+    } else {
+      control = document.createElement("textarea");
+      control.rows = 3;
+      control.placeholder = "اكتب إجابتك هنا…";
+      control.value = savedValue;
+      control.required = true;
+    }
+    if (options.length > 0 && savedValue) control.value = savedValue;
+    label.append(control);
+    form.append(label);
+
+    const status = document.createElement("div");
+    status.className = "item-meta";
+    status.setAttribute("aria-live", "polite");
+    status.textContent = saved
+      ? "إجابتك محفوظة لحسابك فقط"
+      : "إجابتك مش هتظهر للطرف التاني";
+    form.append(status);
+
+    const submit = document.createElement("button");
+    submit.type = "submit";
+    submit.className = "primary-button";
+    submit.textContent = saved ? "تحديث إجابتي" : "حفظ إجابتي";
+    form.append(submit);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const value = control.value.trim();
+      if (!value) return;
+
+      submit.disabled = true;
+      status.textContent = "جاري حفظ إجابتك…";
+
+      const { error } = await supabase.from("question_answers").upsert({
+        space_id: currentSpaceId,
+        question_id: question.id,
+        user_id: user.id,
+        answer: { text: value }
+      }, { onConflict: "question_id,user_id" });
+
+      if (error) {
+        console.error(error);
+        status.textContent = "تعذر حفظ الإجابة. حاول مرة تانية.";
+        submit.disabled = false;
+        return;
+      }
+
+      status.textContent = "اتحفظت إجابتك الخاصة بنجاح.";
+      submit.textContent = "تم الحفظ";
+      submit.disabled = false;
+    });
+
+    card.append(form);
+    return card;
+  });
+
+  list.replaceChildren(...cards);
+}
+
+async function loadSection(key) {
   const section = sections[key];
   if (!section || !currentSpaceId) return;
   renderComposer(section);
@@ -154,6 +306,10 @@ function renderComposer(section) {
   loading.className = "empty-state";
   loading.textContent = "جاري تحميل المحتوى…";
   list.replaceChildren(loading);
+  if (key === "questions") {
+    await loadQuestions();
+    return;
+  }
   const columns = [...new Set(["id", "space_id", ...section.fields, section.date, "created_at"].filter(Boolean))].join(",");
   const { data, error } = await supabase.from(section.table).select(columns)
     .eq("space_id", currentSpaceId).order(section.date || "created_at", { ascending: false }).limit(60);
