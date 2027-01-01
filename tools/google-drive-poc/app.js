@@ -22,7 +22,7 @@
   const requireToken = () => {
     if (!state.token) throw new Error("اتصل بحساب Google أولًا.");
   };
-  const reportError = (error) => { log("خطأ: " + (error?.message || String(error))); status("توقف الاختبار — راجع السجل."); };
+  const reportError = (error) => { log("خطأ: " + (error?.message || String(error))); if (state.session && state.file) $("resume").disabled = false; status("توقف الاختبار — راجع السجل. يمكنك محاولة الاستكمال من نفس الصفحة."); };
   async function connect() {
     const clientId = $("clientId").value.trim();
     if (!clientId) throw new Error("أدخل OAuth Client ID.");
@@ -62,7 +62,7 @@
   async function queryOffset() {
     const response = await fetch(state.session, {
       method: "PUT",
-      headers: { ...authHeaders(), "Content-Length": "0", "Content-Range": "bytes */" + state.file.size }
+      headers: { ...authHeaders(), "Content-Range": "bytes */" + state.file.size }
     });
     if (response.status === 200 || response.status === 201) {
       const data = await response.json();
@@ -89,7 +89,7 @@
         const chunk = state.file.slice(start, end);
         const response = await fetch(state.session, {
           method: "PUT",
-          headers: { ...authHeaders(), "Content-Length": String(chunk.size), "Content-Range": "bytes " + start + "-" + (end - 1) + "/" + state.file.size },
+          headers: { ...authHeaders(), "Content-Range": "bytes " + start + "-" + (end - 1) + "/" + state.file.size },
           body: chunk
         });
         if (response.status === 200 || response.status === 201) {
