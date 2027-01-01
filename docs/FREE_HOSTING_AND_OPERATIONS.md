@@ -39,7 +39,7 @@ Target: two invited accounts, private shared space, and zero recurring spend. A 
 - Export media inventory and download media files in a resumable way.
 - Use a local encrypted Restic repository on the currently available laptop as a temporary first backup, then copy the repository to the old laptop when it is available. Verify the copied repository and perform a test restore before removing or repurposing any copy.
 - Keep the Restic password outside the repository and outside this public repository; losing it means losing access to the encrypted backup.
-- The PowerShell starter tool is in `backup/daftarna-backup.ps1`, with Windows instructions in `backup/README.md`. It is a local backup layer only; it does not yet export Supabase or fetch cloud media automatically.
+- The PowerShell starter tool is in `backup/daftarna-backup.ps1`, with Windows instructions in `backup/README.md`. The Supabase export helper is `backup/daftarna-supabase-backup.ps1`. The SHA-256 manifest and copy-verification utility is `backup/daftarna-integrity.ps1`. These are local tools only; they have not yet been run on the owner's laptop.
 - Do not claim an independent cloud backup until a second free destination, account inactivity policy, quotas, private access and restore flow have been verified.
 - Include a restore manifest with object keys, checksums, metadata and schema version.
 - Test restore to a separate test project/local environment before relying on backups.
