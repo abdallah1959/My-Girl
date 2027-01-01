@@ -53,6 +53,11 @@ jobs:
             Write-Host "PowerShell syntax OK: $($script.Name)"
           }
 
+
+      - name: Check Daftarna frontend JavaScript syntax
+        shell: bash
+        run: node --input-type=module --check < daftarna/app.js
+
       - name: Run SHA-256 integrity tests on synthetic files
         shell: pwsh
         run: |
