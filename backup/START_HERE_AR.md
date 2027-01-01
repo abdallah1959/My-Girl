@@ -86,3 +86,20 @@ powershell -ExecutionPolicy Bypass -File .\daftarna-integrity.ps1 -Action Verify
 يجب أن تظهر نتيجة PASS وأن يكون عدد الملفات الناقصة والمتغيرة صفراً. لو ظهر اختلاف، لا تحذف النسخة الأصلية ولا تستبدلها. افحص المسارات والأقراص وأعد النقل.
 
 الأداة تحسب SHA-256 لمحتويات الملفات، ولا ترفع البيانات إلى الإنترنت. لا تضع ملف manifest في مستودع GitHub العام إذا كان يكشف أسماء ملفات شخصية أو تنظيم الأرشيف.
+
+## فحص اللابتوب قبل النسخ (اختياري وآمن)
+
+أداة daftarna-preflight.ps1 تقرأ حالة البرامج والأقراص فقط، ولا تثبت برامج ولا تغيّر إعدادات ويندوز.
+
+شغّلها هكذا:
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File .\daftarna-preflight.ps1 -RepositoryPath "D:\Daftarna-Backup" -WorkRoot "C:\Daftarna-Work"
+~~~
+
+ستعرض:
+- توفر Restic وSupabase CLI وDocker.
+- المساحة الحرة والإجمالية على الأقراص المختارة.
+- حالة BitLocker/Device Encryption إن أمكن قراءتها.
+
+لو حالة التشفير ظهرت Unknown، راجع إعدادات Windows Security أو Device Encryption بنفسك قبل تصدير قاعدة البيانات؛ لا تعتبر Unknown دليلاً على أن القرص مشفر.
